@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TDI AN + Deco 필기시험 준비</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #1a2332;
+  --cyan: #00d4ff;
+  --green: #00ff88;
+  --red: #ff4444;
+  --orange: #ff6600;
+  --yellow: #ffd700;
+  --text: #c9d1d9;
+  --text-dim: #8b949e;
+  --border: #30363d;
+}
+html, body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; overflow-x: hidden; }
+body { padding-bottom: env(safe-area-inset-bottom, 20px); }
+
+/* Header */
+.header { position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--border); padding: 12px 16px 8px; }
+.header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.title { color: var(--cyan); font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+.timer { color: var(--yellow); font-size: 14px; font-family: 'Courier New', monospace; font-weight: 600; }
+.progress-bar { width: 100%; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); border-radius: 3px; transition: width 0.4s ease; }
+.q-counter { text-align: center; color: var(--text-dim); font-size: 13px; margin-top: 6px; }
+
+/* Start screen */
+.screen { display: none; padding: 20px 16px; max-width: 600px; margin: 0 auto; }
+.screen.active { display: block; }
+.start-screen { text-align: center; padding-top: 60px; }
+.start-screen h1 { color: var(--cyan); font-size: 24px; margin-bottom: 8px; }
+.start-screen .subtitle { color: var(--text-dim); font-size: 14px; margin-bottom: 32px; }
+.start-screen .info-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 24px; text-align: left; }
+.start-screen .info-box p { color: var(--text); font-size: 14px; line-height: 1.8; }
+.start-screen .info-box span.label { color: var(--cyan); font-weight: 600; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 28px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; -webkit-user-select: none; user-select: none; }
+.btn-primary { background: linear-gradient(135deg, #00b4d8, #00d4ff); color: #000; width: 100%; }
+.btn-primary:active { transform: scale(0.97); opacity: 0.9; }
+.btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:active { background: var(--border); }
+.btn-small { padding: 10px 20px; font-size: 14px; }
+
+.shuffle-toggle { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; color: var(--text-dim); font-size: 14px; }
+.shuffle-toggle input { width: 20px; height: 20px; accent-color: var(--cyan); }
+
+/* Quiz screen */
+.quiz-screen { padding-top: 10px; }
+.part-label { display: inline-block; background: var(--bg3); color: var(--cyan); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 4px; margin-bottom: 12px; letter-spacing: 1px; }
+.question-text { color: #e6e6e6; font-size: 17px; font-weight: 500; line-height: 1.6; margin-bottom: 20px; }
+
+/* Multiple choice */
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.option-btn { display: flex; align-items: flex-start; gap: 12px; background: var(--bg2); border: 2px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 15px; color: var(--text); cursor: pointer; transition: all 0.2s; text-align: left; line-height: 1.5; -webkit-user-select: none; user-select: none; }
+.option-btn:active { transform: scale(0.98); }
+.option-btn .opt-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: var(--cyan); }
+.option-btn.selected { border-color: var(--cyan); background: rgba(0,212,255,0.08); }
+.option-btn.correct { border-color: var(--green); background: rgba(0,255,136,0.1); }
+.option-btn.correct .opt-letter { background: var(--green); color: #000; }
+.option-btn.wrong { border-color: var(--red); background: rgba(255,68,68,0.1); }
+.option-btn.wrong .opt-letter { background: var(--red); color: #fff; }
+.option-btn.disabled { pointer-events: none; opacity: 0.7; }
+.option-btn.disabled.correct { opacity: 1; }
+
+/* Fill-in */
+.fill-area { margin-bottom: 16px; }
+.fill-input { width: 100%; padding: 14px 16px; background: var(--bg2); border: 2px solid var(--border); border-radius: 10px; color: #fff; font-size: 18px; font-family: 'Courier New', monospace; outline: none; transition: border-color 0.2s; }
+.fill-input:focus { border-color: var(--cyan); }
+.fill-input.correct { border-color: var(--green); background: rgba(0,255,136,0.08); }
+.fill-input.wrong { border-color: var(--red); background: rgba(255,68,68,0.08); }
+.fill-input:disabled { opacity: 0.8; }
+.fill-unit { color: var(--text-dim); font-size: 14px; margin-top: 6px; }
+.submit-answer { margin-top: 10px; width: 100%; }
+
+/* Feedback */
+.feedback { margin: 16px 0; padding: 14px 16px; border-radius: 10px; font-size: 14px; line-height: 1.6; display: none; }
+.feedback.show { display: block; animation: fadeIn 0.3s ease; }
+.feedback.correct { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); }
+.feedback.wrong { background: rgba(255,68,68,0.1); border: 1px solid rgba(255,68,68,0.3); }
+.feedback .fb-icon { font-size: 20px; margin-right: 6px; }
+.feedback .fb-text { color: var(--text); }
+.feedback .correct-answer { color: var(--green); font-weight: 600; margin-top: 6px; }
+
+.explanation-toggle { background: none; border: 1px solid var(--border); color: var(--text-dim); padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; margin-bottom: 10px; }
+.explanation-toggle:active { background: var(--bg3); }
+.explanation-box { display: none; background: var(--bg3); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; color: var(--text); font-size: 14px; line-height: 1.7; border-left: 3px solid var(--cyan); }
+.explanation-box.show { display: block; animation: fadeIn 0.3s ease; }
+.explanation-box code { background: rgba(0,212,255,0.15); color: var(--cyan); padding: 2px 6px; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 13px; }
+
+/* Navigation */
+.nav-area { display: flex; gap: 10px; margin-top: 20px; padding-bottom: 20px; }
+.nav-area .btn { flex: 1; }
+
+/* Results screen */
+.results-screen { text-align: center; padding-top: 30px; }
+.score-circle { width: 160px; height: 160px; border-radius: 50%; margin: 0 auto 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.score-circle::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 6px solid var(--border); }
+.score-circle.pass::before { border-color: var(--green); box-shadow: 0 0 30px rgba(0,255,136,0.2); }
+.score-circle.fail::before { border-color: var(--red); box-shadow: 0 0 30px rgba(255,68,68,0.2); }
+.score-number { font-size: 48px; font-weight: 800; font-family: 'Courier New', monospace; }
+.score-circle.pass .score-number { color: var(--green); }
+.score-circle.fail .score-number { color: var(--red); }
+.score-label { font-size: 14px; color: var(--text-dim); }
+.pass-fail { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.pass-fail.pass { color: var(--green); }
+.pass-fail.fail { color: var(--red); }
+.result-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 24px 0; }
+.stat-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 10px; }
+.stat-value { font-size: 22px; font-weight: 700; color: var(--cyan); font-family: 'Courier New', monospace; }
+.stat-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+.wrong-review { margin-top: 30px; text-align: left; }
+.wrong-review h3 { color: var(--orange); font-size: 16px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.wrong-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+.wrong-item .wi-num { color: var(--text-dim); font-size: 12px; margin-bottom: 6px; }
+.wrong-item .wi-q { color: var(--text); font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+.wrong-item .wi-your { color: var(--red); font-size: 13px; }
+.wrong-item .wi-correct { color: var(--green); font-size: 13px; margin-top: 4px; }
+.wrong-item .wi-explain { color: var(--text-dim); font-size: 13px; margin-top: 8px; line-height: 1.5; border-top: 1px solid var(--border); padding-top: 8px; }
+
+.results-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; padding-bottom: 40px; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Touch swipe hint */
+.swipe-hint { text-align: center; color: var(--text-dim); font-size: 12px; margin-top: 8px; opacity: 0.6; }
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="screen start-screen active">
+  <h1>TDI AN + Deco</h1>
+  <div class="subtitle">필기시험 준비 퀴즈</div>
+  <div class="info-box">
+    <p><span class="label">문항 수:</span> 40문제</p>
+    <p><span class="label">Part A:</span> Advanced Nitrox (15문제)</p>
+    <p><span class="label">Part B:</span> Decompression Procedures (15문제)</p>
+    <p><span class="label">Part C:</span> PPT 기반 추가문제 (10문제)</p>
+    <p><span class="label">유형:</span> 객관식 + 주관식(단답형)</p>
+    <p><span class="label">합격 기준:</span> 80% 이상 (32/40)</p>
+  </div>
+  <div class="shuffle-toggle">
+    <input type="checkbox" id="shuffleCheck">
+    <label for="shuffleCheck">문제 순서 랜덤</label>
+  </div>
+  <button class="btn btn-primary" onclick="startQuiz()">시험 시작</button>
+</div>
+
+<!-- HEADER (hidden until quiz starts) -->
+<div id="quizHeader" class="header" style="display:none;">
+  <div class="header-top">
+    <span class="title">TDI AN + Deco</span>
+    <span class="timer" id="timer">00:00</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="q-counter" id="qCounter">1 / 40</div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="screen quiz-screen"></div>
+
+<!-- RESULTS SCREEN -->
+<div id="resultsScreen" class="screen results-screen"></div>
+
+<script>
+const QUESTIONS = [
+  // PART A: Advanced Nitrox
+  {id:1,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"EAN32로 30m에서 ppO2는?",
+   options:["0.96","1.28","1.44","1.60"],answer:1,
+   explanation:"P = 30 / 10 + 1 = 4 ATA\nppO2 = FO2 x P = 0.32 x 4 = <code>1.28 ATA</code>"},
+  {id:2,part:"A",partName:"Advanced Nitrox",type:"fill",
+   q:"공기(Air)로 50m에서 ppO2는? (ATA 단위)",
+   accept:["1.26"],tolerance:0.01,
+   explanation:"P = 50 / 10 + 1 = 6 ATA\nppO2 = 0.21 x 6 = <code>1.26 ATA</code>"},
+  {id:3,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"EAN50의 MOD (작업한계 ppO2 1.4 기준)는?",
+   options:["14m","18m","22m","30m"],answer:1,
+   explanation:"MOD = (1.4 / 0.50 - 1) x 10 = (2.8 - 1) x 10 = <code>18m</code>"},
+  {id:4,part:"A",partName:"Advanced Nitrox",type:"fill",
+   q:"EAN36의 MOD (ppO2 1.4 기준)는 약 몇 m?",
+   accept:["28","29","28.9"],tolerance:1,
+   explanation:"MOD = (1.4 / 0.36 - 1) x 10 = (3.889 - 1) x 10 = <code>28.9m</code>"},
+  {id:5,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"35m에서 Best Mix (ppO2 1.4 기준)는?",
+   options:["28%","31%","36%","40%"],answer:1,
+   explanation:"P = 35 / 10 + 1 = 4.5 ATA\nFO2 = 1.4 / 4.5 = 0.311 = <code>약 31%</code>"},
+  {id:6,part:"A",partName:"Advanced Nitrox",type:"fill",
+   q:"EAN32로 40m에서 EAD는 약 몇 m?",
+   accept:["33","33.0","33.04"],tolerance:1,
+   explanation:"EAD = (FN2 / 0.79) x (수심+10) - 10\n= (0.68 / 0.79) x 50 - 10 = 43.04 - 10 = <code>33m</code>"},
+  {id:7,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"ppO2 1.2에서 55분 노출 시 CNS%는?",
+   options:["15.2%","26.2%","36.7%","45.8%"],answer:1,
+   explanation:"NOAA 한계: ppO2 1.2 ATA = 210분\nCNS = 55 / 210 x 100 = <code>26.2%</code>"},
+  {id:8,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"저산소(Hypoxia)가 시작되는 ppO2는?",
+   options:["0.10 ATA","0.16 ATA","0.21 ATA","0.50 ATA"],answer:1,
+   explanation:"ppO2 <code>0.16 ATA</code> 미만에서 저산소 증상이 시작됩니다.\n0.10 미만이면 의식을 잃을 수 있습니다."},
+  {id:9,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"고산소 CNS 독성 증상을 나타내는 약어는?",
+   options:["VENTID-C","CON-VENTID","PADI-DCS","START-CHECK"],answer:1,
+   explanation:"<code>CON-VENTID</code>: Convulsion(경련), Vision(시야장애), Ear(이명), Nausea(구역질), Twitching(근육경련), Irritability(과민), Dizziness(어지러움)"},
+  {id:10,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"작업 한계 ppO2와 감압 한계 ppO2는 각각?",
+   options:["1.2 / 1.4","1.4 / 1.6","1.6 / 1.8","1.0 / 1.4"],answer:1,
+   explanation:"움직이면서 작업 시 <code>1.4 ATA</code>\n감압정지(안정 상태) 시 최대 <code>1.6 ATA</code>"},
+  {id:11,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"산소 청소(O2 Cleaning)가 필요한 기준은?",
+   options:["FO2 > 21%","FO2 > 32%","FO2 > 40%","FO2 > 50%"],answer:2,
+   explanation:"FO2 <code>40%</code> 이상의 기체를 사용하는 장비는 산소 청소가 필요합니다.\n산소 호환 윤활제 사용도 필수입니다."},
+  {id:12,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"화재의 3요소(Fire Triangle)가 아닌 것은?",
+   options:["산소(Oxygen)","열(Heat)","연료(Fuel)","압력(Pressure)"],answer:3,
+   explanation:"화재 3요소: 산소 + 열 + 연료(탈 수 있는 물질)\n<code>압력</code>은 화재 3요소에 포함되지 않습니다.\n(단, 고압 산소는 화재 위험을 증가시킵니다)"},
+  {id:13,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"나이트록스 블렌딩(Partial Pressure 방식) 시 먼저 넣는 기체는?",
+   options:["질소(N2)","공기(Air)","헬륨(He)","산소(O2)"],answer:3,
+   explanation:"<code>산소를 먼저</code> 넣고, 나머지를 공기로 탑업(Top-up)합니다.\n이유: 산소를 빈 탱크에 넣으면 단열압축 위험이 줄어듭니다."},
+  {id:14,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"일산화탄소(CO)의 헤모글로빈 결합력은 산소의 약 몇 배?",
+   options:["20배","50배","100배","200배"],answer:3,
+   explanation:"CO는 산소보다 약 <code>200배</code> 강하게 헤모글로빈에 결합합니다.\n소량의 CO도 매우 위험한 이유입니다."},
+  {id:15,part:"A",partName:"Advanced Nitrox",type:"mc",
+   q:"감압병(DCS)이 발생하는 주요 메커니즘은?",
+   options:["버블이 혈관을 직접 막아서","면역체계가 버블을 이물질로 인식하여 혈전 생성","산소가 혈액을 산화시켜서","질소가 뼈를 녹여서"],answer:1,
+   explanation:"버블 자체의 물리적 차단보다, <code>면역체계가 버블을 이물질로 인식</code>하고 공격하여 혈전(혈액 응고)을 생성하는 것이 주요 메커니즘입니다."},
+
+  // PART B: Decompression Procedures
+  {id:16,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"감압 이론의 창시자이며 조직구획(Tissue Compartment)과 반감기(Half-time)를 발견한 사람은?",
+   options:["불만(Buhlmann)","할데인(Haldane)","워크맨(Workman)","베이커(Baker)"],answer:1,
+   explanation:"<code>J.S. Haldane</code> (1908): 조직구획과 반감기 개념을 처음 도입했습니다.\nBuhlmann은 이를 발전시켜 ZHL-16 알고리즘을 만들었습니다."},
+  {id:17,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"현재 대부분의 다이브 컴퓨터가 사용하는 알고리즘은?",
+   options:["VPM-B","RGBM","Buhlmann ZHL-16C","Haldane 1908"],answer:2,
+   explanation:"<code>Buhlmann ZHL-16C</code>는 가장 널리 사용되는 용존기체 모델입니다.\nShearwater 등 대부분의 테크니컬 컴퓨터에서 채택합니다."},
+  {id:18,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"M-value란 무엇인가?",
+   options:["수면에서의 기압","각 조직이 견딜 수 있는 최대 과포화 한계점","질소의 분자량","상승 속도 한계"],answer:1,
+   explanation:"<code>M-value</code> = Maximum Value\n각 조직구획이 견딜 수 있는 최대 과포화 압력(불활성 기체)의 한계점입니다.\nWorkman이 Haldane의 비율(Ratio) 개념을 선형 모델로 발전시켰습니다."},
+  {id:19,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"GF Low가 낮을수록 첫 감압정지(Deep Stop)는?",
+   options:["더 얕은 수심","더 깊은 수심","수면","변화 없음"],answer:1,
+   explanation:"GF Low가 낮을수록 더 보수적 = M-value의 더 낮은 비율만 허용\n= <code>더 깊은 곳에서 첫 정지</code>(딥스톱)가 시작됩니다."},
+  {id:20,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"GF High는 무엇을 결정하는가?",
+   options:["첫 감압정지 수심","바텀타임","수면 도달 시 허용 과포화 수준","하강 속도"],answer:2,
+   explanation:"<code>GF High</code>는 수면 도달 시 허용하는 최대 과포화 비율입니다.\nGF High가 낮을수록 수면 근처에서 더 오래 감압 정지합니다."},
+  {id:21,part:"B",partName:"Decompression Procedures",type:"fill",
+   q:"GF99는 무엇을 보여주는 지표인가?",
+   acceptText:["현재 수심에서의 실시간 과포화 퍼센트","실시간 과포화","과포화","현재 과포화","GF 퍼센트","과포화 퍼센트","leading tissue 과포화"],
+   explanation:"<code>GF99</code>는 현재 수심에서 선도조직(Leading Tissue)의 실시간 과포화 비율을 퍼센트로 보여줍니다.\n99는 '지금 이 순간(현재 수심)'을 의미합니다."},
+  {id:22,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"SurGF(수면GF)가 GF High 이하로 떨어지면?",
+   options:["더 깊이 내려가야 함","감압정지 시간을 늘려야 함","출수 가능","가스를 교체해야 함"],answer:2,
+   explanation:"SurGF = 지금 수면에 올라가면 얼마나 과포화될지 예측값\nSurGF <= GF High = <code>출수 가능</code> (안전한 과포화 범위 내)"},
+  {id:23,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:'Shearwater 컴퓨터에서 "+5"가 "+7"로 표시되면 이 의미는?',
+   options:["5분 더 있으면 TTS가 7분 증가","7분 후 출수 가능","수심 7m에서 정지","CNS가 7% 증가"],answer:0,
+   explanation:'<code>+5 = +7</code>: 택시 미터 비유\n"5분 더 타면 요금(TTS)이 7분 더 올라간다"\n= 바텀에 5분 더 있으면 감압 총시간이 7분 증가'},
+  {id:24,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:'"+5"가 마이너스(-3)이면 무슨 뜻인가?',
+   options:["질소가 쌓이고 있다","질소가 빠지고 있다 (감압 진행 중)","위험한 상태","상승해야 한다"],answer:1,
+   explanation:'<code>+5 = -3</code>: 빚 비유\n"5분 뒤에 빚(TTS)이 3분 줄어든다"\n= 질소가 빠지고 있다 = 감압이 잘 진행되고 있다'},
+  {id:25,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"TTS(Time To Surface)란?",
+   options:["바텀타임","감압정지 시간만","현재 수심에서 수면까지 감압 포함 총 소요시간","하강 시간"],answer:2,
+   explanation:"<code>TTS</code> = 현재 수심 -> 수면까지의 총 소요시간\n상승시간 + 모든 감압정지 시간 포함"},
+  {id:26,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"계획된 감압정지는 생략할 수 있는가?",
+   options:["상황에 따라 가능","절대 불가 - 생략 시 DCS 위험 급증","5분 이하면 가능","강사 판단 하에 가능"],answer:1,
+   explanation:"감압정지는 <code>절대 생략 불가</code>입니다.\n생략 시 과포화 상태로 수면 도달 = DCS 위험 급증\n(응급상황에서도 가능한 한 감압정지 수행)"},
+  {id:27,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"Rule of Thirds에서 3등분하는 것은?",
+   options:["시간","수심","가스(기체)","감압정지"],answer:2,
+   explanation:"<code>가스(기체)</code>를 3등분: 1/3 진입, 1/3 퇴출, 1/3 예비\n사이드마운트에서 특히 중요한 가스 관리 원칙입니다."},
+  {id:28,part:"B",partName:"Decompression Procedures",type:"fill",
+   q:"최소가스(Minimum Gas) 공식에서 x2를 곱하는 이유는?",
+   acceptText:["버디와 가스 공유","가스 공유","두 명","버디 공유","2명이 호흡","두명이 호흡","버디와 공유","2명 호흡"],
+   explanation:"최소가스 공식에서 <code>x2</code>는 비상시 <code>버디와 가스를 공유</code>하기 때문입니다.\n한 탱크로 두 명이 호흡하는 상황을 대비합니다."},
+  {id:29,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"CO2 중독이 질소마취에 미치는 영향은?",
+   options:["질소마취를 완화시킨다","영향 없다","질소마취를 폭발적으로 증가시킨다","질소마취를 서서히 증가시킨다"],answer:2,
+   explanation:"<code>CO2 트리거 이펙트</code>: CO2가 방아쇠(trigger) 역할을 하여 질소마취를 갑자기 폭발적으로 증가시킵니다.\n호흡조절(Skip Breathing 금지)이 중요한 이유입니다."},
+  {id:30,part:"B",partName:"Decompression Procedures",type:"mc",
+   q:"감압 다이빙 후 비행기 탑승 최소 대기시간은?",
+   options:["6시간","12시간","18시간","24시간"],answer:3,
+   explanation:"감압 다이빙 후 최소 <code>24시간</code> 대기해야 합니다.\n(무감압 다이빙도 최소 12~18시간 권장)"},
+
+  // PART C: PPT 기반 추가문제
+  {id:31,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"START 점검의 5가지 항목은?",
+   options:["Safety, Team, Air, Route, Tables","Scuba, Tank, Ascent, Rate, Time","Stop, Turn, Air, Rest, Test","Safety, Tank, Ascent, Route, Tables"],answer:0,
+   explanation:"<code>S.T.A.R.T.</code>: S(Safety Drill), T(Team), A(Air), R(Route), T(Tables)\n모든 다이빙에서 입수 전 필수 체크 항목입니다."},
+  {id:32,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"MODS 기체교환절차의 순서는?",
+   options:["Move, Open, Dive, Swim","Mix, Open, Depth, Switch","Monitor, Observe, Dive, Surface","Mark, Open, Descend, Signal"],answer:1,
+   explanation:"<code>M.O.D.S.</code>: M(Mix 확인), O(Open 밸브 열기), D(Depth 수심 확인), S(Switch 갈아 물기)\n기체 교환 시 반드시 순서를 지켜야 안전합니다."},
+  {id:33,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"폴 버트(Paul Bert)가 발견한 것은?",
+   options:["조직구획 개념","압력이 감소하면 조직 내에서 질소 버블이 형성된다","M-value","Gradient Factor"],answer:1,
+   explanation:"<code>폴 버트(Paul Bert)</code>는 주위 압력이 감소하면 조직 내 질소가 버블을 형성한다는 것을 발견했습니다.\n감압병 메커니즘의 기초를 세운 연구입니다."},
+  {id:34,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"ppO2가 몇 ATA 이상이면 산소 노출을 반드시 계산해야 하는가?",
+   options:["0.21","0.5","1.0","1.4"],answer:1,
+   explanation:"ppO2 <code>0.5 ATA</code> 이상에서는 폐산소독성(Pulmonary O2 Toxicity) 위험이 시작되므로\n산소 노출 계산(OTU/CNS)이 필요합니다."},
+  {id:35,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"감압 다이빙 계획 시 팀의 한계는 누구를 기준으로 하는가?",
+   options:["가장 경험이 많은 다이버","평균","가장 경험이 부족한 다이버","강사"],answer:2,
+   explanation:"팀의 안전은 <code>가장 약한 고리(Weakest Link)</code>에 의해 결정됩니다.\n가장 경험이 부족한 다이버의 한계가 팀 전체의 한계입니다."},
+  {id:36,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"감압정지에서 9m 이하 수심을 1분 미만 위반했을 때 대처는?",
+   options:["다이빙 중단 후 즉시 출수","감압 수심으로 복귀 후 정지시간 1분 추가","정지시간 ×2 추가","그대로 상승 계속"],answer:1,
+   explanation:"9m 이하, 1분 미만 위반: <code>감압 수심 복귀 → 원래 정지시간 + 1분 추가</code>\n경미한 위반이므로 복귀 후 약간의 추가 시간으로 보상합니다."},
+  {id:37,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"9m 이하 수심을 1분 이상 위반했을 때 9m 이후 정지시간은?",
+   options:["원래대로","×1.5","×2","×3"],answer:1,
+   explanation:"좀 더 심한 위반이므로 9m 이후 감압정지 시간을 <code>1.5배(×1.5)</code>로 늘립니다.\n위반 정도에 따라 보수적으로 대응합니다."},
+  {id:38,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"수면에서 감압질환(DCS) 징후가 보이면 어떻게 해야 하는가?",
+   options:["다시 물에 들어가서 감압을 한다","절대 다시 물에 들어가지 않는다","30분 쉬고 다시 다이빙한다","뜨거운 물로 샤워한다"],answer:1,
+   explanation:"수면에서 DCS 징후 시 <code>절대 재입수 금지</code>!\n100% 산소 공급 + DAN 연락 + 가장 가까운 챔버로 이송이 올바른 대처입니다."},
+  {id:39,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"5일간 연속 다이빙 시 허용되는 OTU 총량은?",
+   options:["300","500","1000","1500"],answer:3,
+   explanation:"5일간 총 <code>1500 OTU</code>, 하루 평균 300 OTU가 허용됩니다.\n장기간 다이빙 시 폐산소독성 누적 관리가 중요합니다."},
+  {id:40,part:"C",partName:"PPT 기반 추가문제",type:"mc",
+   q:"사일런트 버블(Silent Bubbles)을 최초로 발견한 사람은?",
+   options:["할데인(Haldane)","워크맨(Workman)","메릴 스펜서(Merrill Spencer)","불만(Bühlmann)"],answer:2,
+   explanation:"1968년 <code>메릴 스펜서(Merrill Spencer)</code> 박사가 도플러 측정으로 사일런트 버블(증상은 없지만 존재하는 미세 기포)을 발견했습니다.\n이 발견은 보수적 감압의 필요성을 보여주었습니다."}
+];
+
+let state = {
+  questions: [],
+  current: 0,
+  answers: [],   // {selected, correct, answered}
+  startTime: null,
+  timerInterval: null,
+  elapsed: 0
+};
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  const shuffle = document.getElementById('shuffleCheck').checked;
+  state.questions = shuffle ? shuffleArray(QUESTIONS) : [...QUESTIONS];
+  state.current = 0;
+  state.answers = state.questions.map(() => ({selected: null, correct: false, answered: false, userText: ''}));
+  state.startTime = Date.now();
+  state.elapsed = 0;
+
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('quizHeader').style.display = 'block';
+  document.getElementById('quizScreen').classList.add('active');
+
+  state.timerInterval = setInterval(updateTimer, 1000);
+  renderQuestion();
+}
+
+function updateTimer() {
+  state.elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+  const m = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+  const s = String(state.elapsed % 60).padStart(2, '0');
+  document.getElementById('timer').textContent = m + ':' + s;
+}
+
+function renderQuestion() {
+  const idx = state.current;
+  const q = state.questions[idx];
+  const a = state.answers[idx];
+  const total = state.questions.length;
+
+  document.getElementById('progressFill').style.width = ((idx + 1) / total * 100) + '%';
+  document.getElementById('qCounter').textContent = (idx + 1) + ' / ' + total;
+
+  let html = '<div class="part-label">PART ' + q.part + ' : ' + q.partName + '</div>';
+  html += '<div class="question-text">Q' + q.id + '. ' + q.q + '</div>';
+
+  if (q.type === 'mc') {
+    html += '<div class="options">';
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, i) => {
+      let cls = 'option-btn';
+      if (a.answered) {
+        cls += ' disabled';
+        if (i === q.answer) cls += ' correct';
+        else if (i === a.selected) cls += ' wrong';
+      } else if (a.selected === i) {
+        cls += ' selected';
+      }
+      html += '<div class="' + cls + '" onclick="selectOption(' + i + ')">';
+      html += '<span class="opt-letter">' + letters[i] + '</span>';
+      html += '<span>' + opt + '</span></div>';
+    });
+    html += '</div>';
+    if (!a.answered) {
+      html += '<button class="btn btn-primary submit-answer" onclick="submitMC()" ' + (a.selected === null ? 'disabled style="opacity:0.4"' : '') + '>정답 확인</button>';
+    }
+  } else {
+    // fill-in
+    html += '<div class="fill-area">';
+    let inputCls = 'fill-input';
+    if (a.answered && a.correct) inputCls += ' correct';
+    else if (a.answered && !a.correct) inputCls += ' wrong';
+    html += '<input type="text" inputmode="' + (q.acceptText ? 'text' : 'decimal') + '" class="' + inputCls + '" id="fillInput" placeholder="답을 입력하세요" value="' + (a.userText || '') + '" ' + (a.answered ? 'disabled' : '') + ' onkeydown="if(event.key===\'Enter\')submitFill()">';
+    html += '</div>';
+    if (!a.answered) {
+      html += '<button class="btn btn-primary submit-answer" onclick="submitFill()">정답 확인</button>';
+    }
+  }
+
+  // Feedback
+  if (a.answered) {
+    if (a.correct) {
+      html += '<div class="feedback correct show"><span class="fb-icon">&#x2705;</span> <span class="fb-text">정답입니다!</span></div>';
+    } else {
+      html += '<div class="feedback wrong show"><span class="fb-icon">&#x274C;</span> <span class="fb-text">오답입니다.</span>';
+      if (q.type === 'mc') {
+        html += '<div class="correct-answer">정답: ' + ['A','B','C','D'][q.answer] + ') ' + q.options[q.answer] + '</div>';
+      } else {
+        const dispAnswer = q.acceptText ? q.acceptText[0] : q.accept[0];
+        html += '<div class="correct-answer">정답: ' + dispAnswer + '</div>';
+      }
+      html += '</div>';
+    }
+    html += '<button class="explanation-toggle" onclick="toggleExplanation()">&#x1F4A1; 해설 보기</button>';
+    html += '<div class="explanation-box" id="explanationBox">' + q.explanation + '</div>';
+  }
+
+  // Navigation
+  html += '<div class="nav-area">';
+  html += '<button class="btn btn-secondary" onclick="prevQ()" ' + (idx === 0 ? 'disabled style="opacity:0.3"' : '') + '>&#x2190; 이전</button>';
+  if (idx < total - 1) {
+    html += '<button class="btn btn-primary" onclick="nextQ()">다음 &#x2192;</button>';
+  } else {
+    const allAnswered = state.answers.every(x => x.answered);
+    html += '<button class="btn btn-primary" onclick="showResults()" ' + (!allAnswered ? 'style="background:var(--orange)"' : '') + '>' + (allAnswered ? '결과 보기' : '결과 보기 (' + state.answers.filter(x=>x.answered).length + '/' + total + ')') + '</button>';
+  }
+  html += '</div>';
+  html += '<div class="swipe-hint">좌우 스와이프로 이동 가능</div>';
+
+  document.getElementById('quizScreen').innerHTML = html;
+  document.getElementById('quizScreen').scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function selectOption(i) {
+  const a = state.answers[state.current];
+  if (a.answered) return;
+  a.selected = i;
+  renderQuestion();
+}
+
+function submitMC() {
+  const a = state.answers[state.current];
+  const q = state.questions[state.current];
+  if (a.selected === null || a.answered) return;
+  a.answered = true;
+  a.correct = (a.selected === q.answer);
+  renderQuestion();
+}
+
+function submitFill() {
+  const a = state.answers[state.current];
+  const q = state.questions[state.current];
+  if (a.answered) return;
+  const input = document.getElementById('fillInput');
+  const val = input.value.trim();
+  if (!val) return;
+  a.userText = val;
+  a.answered = true;
+
+  if (q.acceptText) {
+    // Text matching
+    const norm = val.replace(/\s+/g, '').toLowerCase();
+    a.correct = q.acceptText.some(t => {
+      const nt = t.replace(/\s+/g, '').toLowerCase();
+      return norm.includes(nt) || nt.includes(norm);
+    });
+  } else {
+    // Numeric matching
+    const num = parseFloat(val);
+    if (isNaN(num)) {
+      a.correct = q.accept.includes(val);
+    } else {
+      a.correct = q.accept.some(acc => {
+        const an = parseFloat(acc);
+        if (isNaN(an)) return false;
+        return Math.abs(num - an) <= (q.tolerance || 0.05);
+      });
+    }
+  }
+  renderQuestion();
+}
+
+function toggleExplanation() {
+  const box = document.getElementById('explanationBox');
+  box.classList.toggle('show');
+}
+
+function nextQ() {
+  if (state.current < state.questions.length - 1) {
+    state.current++;
+    renderQuestion();
+  }
+}
+function prevQ() {
+  if (state.current > 0) {
+    state.current--;
+    renderQuestion();
+  }
+}
+
+// Swipe support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+document.addEventListener('touchend', e => {
+  if (!document.getElementById('quizScreen').classList.contains('active')) return;
+  const diff = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(diff) > 60) {
+    if (diff < 0) nextQ();
+    else prevQ();
+  }
+}, {passive: true});
+
+function showResults() {
+  clearInterval(state.timerInterval);
+  document.getElementById('quizHeader').style.display = 'none';
+  document.getElementById('quizScreen').classList.remove('active');
+  document.getElementById('resultsScreen').classList.add('active');
+
+  const total = state.questions.length;
+  const correctCount = state.answers.filter(a => a.correct).length;
+  const pct = Math.round(correctCount / total * 100);
+  const pass = pct >= 80;
+  const m = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+  const s = String(state.elapsed % 60).padStart(2, '0');
+
+  const wrongItems = [];
+  state.questions.forEach((q, i) => {
+    if (!state.answers[i].correct) {
+      wrongItems.push({q, a: state.answers[i], idx: i});
+    }
+  });
+
+  let html = '<div class="score-circle ' + (pass ? 'pass' : 'fail') + '">';
+  html += '<div class="score-number">' + pct + '%</div>';
+  html += '<div class="score-label">' + correctCount + ' / ' + total + '</div>';
+  html += '</div>';
+  html += '<div class="pass-fail ' + (pass ? 'pass' : 'fail') + '">' + (pass ? '&#x2705; 합격 (PASS)' : '&#x274C; 불합격 (FAIL)') + '</div>';
+  html += '<div style="color:var(--text-dim);font-size:13px;margin-bottom:8px;">합격 기준: 80% (32/40)</div>';
+
+  html += '<div class="result-stats">';
+  html += '<div class="stat-box"><div class="stat-value">' + correctCount + '</div><div class="stat-label">정답</div></div>';
+  html += '<div class="stat-box"><div class="stat-value" style="color:var(--red)">' + (total - correctCount) + '</div><div class="stat-label">오답</div></div>';
+  html += '<div class="stat-box"><div class="stat-value" style="color:var(--yellow)">' + m + ':' + s + '</div><div class="stat-label">소요시간</div></div>';
+  html += '</div>';
+
+  // Part breakdown
+  const partA = state.questions.map((q, i) => ({q, a: state.answers[i]})).filter(x => x.q.part === 'A');
+  const partB = state.questions.map((q, i) => ({q, a: state.answers[i]})).filter(x => x.q.part === 'B');
+  const partC = state.questions.map((q, i) => ({q, a: state.answers[i]})).filter(x => x.q.part === 'C');
+  const aCorrect = partA.filter(x => x.a.correct).length;
+  const bCorrect = partB.filter(x => x.a.correct).length;
+  const cCorrect = partC.filter(x => x.a.correct).length;
+  html += '<div class="result-stats">';
+  html += '<div class="stat-box"><div class="stat-value">' + aCorrect + '/15</div><div class="stat-label">Part A: AN</div></div>';
+  html += '<div class="stat-box"><div class="stat-value">' + bCorrect + '/15</div><div class="stat-label">Part B: Deco</div></div>';
+  html += '<div class="stat-box"><div class="stat-value">' + cCorrect + '/10</div><div class="stat-label">Part C: PPT</div></div>';
+  html += '</div>';
+
+  if (wrongItems.length > 0) {
+    html += '<div class="wrong-review">';
+    html += '<h3>&#x1F50D; 오답 복습 (' + wrongItems.length + '문제)</h3>';
+    wrongItems.forEach(item => {
+      html += '<div class="wrong-item">';
+      html += '<div class="wi-num">Q' + item.q.id + ' | Part ' + item.q.part + '</div>';
+      html += '<div class="wi-q">' + item.q.q + '</div>';
+      if (item.q.type === 'mc') {
+        const letters = ['A','B','C','D'];
+        if (item.a.selected !== null) {
+          html += '<div class="wi-your">&#x274C; 내 답: ' + letters[item.a.selected] + ') ' + item.q.options[item.a.selected] + '</div>';
+        } else {
+          html += '<div class="wi-your">&#x274C; 미응답</div>';
+        }
+        html += '<div class="wi-correct">&#x2705; 정답: ' + letters[item.q.answer] + ') ' + item.q.options[item.q.answer] + '</div>';
+      } else {
+        html += '<div class="wi-your">&#x274C; 내 답: ' + (item.a.userText || '미응답') + '</div>';
+        const dispAnswer = item.q.acceptText ? item.q.acceptText[0] : item.q.accept[0];
+        html += '<div class="wi-correct">&#x2705; 정답: ' + dispAnswer + '</div>';
+      }
+      html += '<div class="wi-explain">' + item.q.explanation + '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="results-btns">';
+  html += '<button class="btn btn-primary" onclick="retry()">&#x1F504; 다시 풀기</button>';
+  html += '<button class="btn btn-secondary" onclick="retryWrong()">&#x274C; 오답만 다시 풀기</button>';
+  html += '</div>';
+
+  document.getElementById('resultsScreen').innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function retry() {
+  document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('resultsScreen').innerHTML = '';
+  document.getElementById('startScreen').classList.add('active');
+}
+
+function retryWrong() {
+  const wrongQs = [];
+  state.questions.forEach((q, i) => {
+    if (!state.answers[i].correct) wrongQs.push(q);
+  });
+  if (wrongQs.length === 0) { alert('오답이 없습니다!'); return; }
+
+  document.getElementById('resultsScreen').classList.remove('active');
+  document.getElementById('resultsScreen').innerHTML = '';
+
+  state.questions = wrongQs;
+  state.current = 0;
+  state.answers = state.questions.map(() => ({selected: null, correct: false, answered: false, userText: ''}));
+  state.startTime = Date.now();
+  state.elapsed = 0;
+
+  document.getElementById('quizHeader').style.display = 'block';
+  document.getElementById('quizScreen').classList.add('active');
+  state.timerInterval = setInterval(updateTimer, 1000);
+  renderQuestion();
+}
+</script>
+</body>
+</html>

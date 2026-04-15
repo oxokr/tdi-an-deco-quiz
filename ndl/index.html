@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shearwater NDL → 감압 전환 가이드</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: -apple-system, 'Helvetica Neue', sans-serif;
+    line-height: 1.6;
+    padding: 20px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    text-align: center;
+    color: #00bcd4;
+    font-size: 1.6em;
+    margin: 20px 0 5px;
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #666;
+    font-size: 0.85em;
+    margin-bottom: 30px;
+  }
+
+  h2 {
+    color: #00bcd4;
+    font-size: 1.2em;
+    margin: 40px 0 15px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #333;
+  }
+
+  h3 {
+    color: #fff;
+    font-size: 1em;
+    margin: 25px 0 10px;
+  }
+
+  .phase {
+    background: #141414;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+    border-left: 3px solid #00bcd4;
+  }
+
+  .phase.warning {
+    border-left-color: #ffc107;
+  }
+
+  .phase.danger {
+    border-left-color: #f44336;
+  }
+
+  .phase.success {
+    border-left-color: #4caf50;
+  }
+
+  .phase-title {
+    font-size: 1.1em;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+
+  .phase-title .step {
+    display: inline-block;
+    background: #00bcd4;
+    color: #000;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.8em;
+    margin-right: 8px;
+  }
+
+  .warning .phase-title .step { background: #ffc107; }
+  .danger .phase-title .step { background: #f44336; color: #fff; }
+  .success .phase-title .step { background: #4caf50; }
+
+  /* Shearwater Display Simulation */
+  .sw-display {
+    background: #000;
+    border: 3px solid #333;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Courier New', 'Menlo', monospace;
+    margin: 15px auto;
+    max-width: 320px;
+    position: relative;
+  }
+
+  .sw-display .top-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 2px;
+  }
+
+  .sw-display .top-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 4px;
+    font-size: 0.55em;
+    color: #00bcd4;
+    letter-spacing: 1px;
+  }
+
+  .sw-display .top-values {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 4px;
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #fff;
+  }
+
+  .sw-display .center-row {
+    text-align: center;
+    margin: 6px 0;
+  }
+
+  .sw-display .center-label {
+    font-size: 0.55em;
+    color: #00bcd4;
+    letter-spacing: 1px;
+  }
+
+  .sw-display .center-value {
+    font-size: 2em;
+    font-weight: bold;
+    color: #fff;
+  }
+
+  .sw-display .bottom-row {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr 1fr 1fr;
+    gap: 4px;
+    align-items: end;
+  }
+
+  .sw-display .bottom-labels {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr 1fr 1fr;
+    gap: 4px;
+    font-size: 0.55em;
+    color: #00bcd4;
+    letter-spacing: 1px;
+  }
+
+  .sw-display .bottom-values {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr 1fr 1fr;
+    gap: 4px;
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #fff;
+  }
+
+  .yellow { color: #ffc107 !important; }
+  .red { color: #f44336 !important; }
+  .cyan { color: #00bcd4 !important; }
+  .white { color: #fff !important; }
+  .dim { color: #555 !important; }
+
+  .flash-red {
+    animation: flashRed 0.8s ease-in-out infinite;
+  }
+  @keyframes flashRed {
+    0%, 100% { color: #f44336; }
+    50% { color: #fff; background: #f44336; }
+  }
+
+  .flash-yellow {
+    animation: flashYellow 1s ease-in-out infinite;
+  }
+  @keyframes flashYellow {
+    0%, 100% { color: #ffc107; }
+    50% { color: #000; background: #ffc107; }
+  }
+
+  /* Ascent Rate Arrows */
+  .ascent-arrows {
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 0.7em;
+    line-height: 0.6;
+    margin-left: 2px;
+    vertical-align: middle;
+  }
+
+  .ascent-arrows.safe span { color: #fff; }
+  .ascent-arrows.warn span { color: #ffc107; }
+  .ascent-arrows.danger span { color: #f44336; }
+
+  .explanation {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #1a1a2e;
+    border-radius: 6px;
+    font-size: 0.9em;
+    line-height: 1.7;
+  }
+
+  .explanation strong {
+    color: #00bcd4;
+  }
+
+  .key-point {
+    background: #1a2a1a;
+    border: 1px solid #4caf50;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 0.9em;
+  }
+
+  .warning-box {
+    background: #2a1a0a;
+    border: 1px solid #ff9800;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 0.9em;
+  }
+
+  .danger-box {
+    background: #2a0a0a;
+    border: 1px solid #f44336;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 0.9em;
+  }
+
+  .alert-display {
+    background: #000;
+    border: 3px solid #333;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Courier New', 'Menlo', monospace;
+    margin: 15px auto;
+    max-width: 320px;
+  }
+
+  .alert-display .alert-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7em;
+    margin-top: 6px;
+  }
+
+  .alert-display .alert-msg {
+    font-size: 1.2em;
+    font-weight: bold;
+    text-align: center;
+    padding: 4px 0;
+  }
+
+  /* Color Legend */
+  .color-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+  }
+
+  .color-item {
+    text-align: center;
+    padding: 12px 8px;
+    border-radius: 8px;
+    font-size: 0.85em;
+  }
+
+  .color-item.c-white { background: #1a1a1a; border: 1px solid #555; }
+  .color-item.c-yellow { background: #2a2200; border: 1px solid #ffc107; }
+  .color-item.c-red { background: #2a0500; border: 1px solid #f44336; }
+
+  .color-item .swatch {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  /* Ascent Rate Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 0.9em;
+  }
+
+  th {
+    background: #1a1a2e;
+    color: #00bcd4;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 2px solid #333;
+  }
+
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #222;
+  }
+
+  .section-divider {
+    text-align: center;
+    color: #333;
+    margin: 40px 0;
+    font-size: 2em;
+  }
+
+  /* NDL Display Options */
+  .ndl-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin: 15px 0;
+  }
+
+  .ndl-opt {
+    background: #000;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+  }
+
+  .ndl-opt .opt-label {
+    font-size: 0.6em;
+    color: #00bcd4;
+    letter-spacing: 1px;
+  }
+
+  .ndl-opt .opt-value {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #fff;
+  }
+
+  .ndl-opt .opt-desc {
+    font-size: 0.65em;
+    color: #888;
+    margin-top: 4px;
+    font-family: -apple-system, sans-serif;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 30px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #333;
+  }
+
+  .timeline .phase {
+    position: relative;
+  }
+
+  .timeline .phase::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 20px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #00bcd4;
+  }
+
+  .timeline .phase.warning::before { background: #ffc107; }
+  .timeline .phase.danger::before { background: #f44336; }
+  .timeline .phase.success::before { background: #4caf50; }
+
+  .model-note {
+    background: #0d1b2a;
+    border: 1px solid #1b3a5c;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 15px 0;
+    font-size: 0.85em;
+  }
+
+  .model-note .model-title {
+    color: #00bcd4;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  footer {
+    text-align: center;
+    color: #444;
+    font-size: 0.75em;
+    margin-top: 60px;
+    padding: 20px;
+    border-top: 1px solid #222;
+  }
+</style>
+</head>
+<body>
+
+<h1>SHEARWATER NDL → DECO</h1>
+<h1 style="font-size:1em; margin-top:0;">전환 가이드</h1>
+<div class="subtitle">Perdix AI / Teric 공통 | Perdix Operating Manual 기반</div>
+
+<!-- ===== SECTION 1: COLOR CODING ===== -->
+<h2>1. 색상 체계 (Colour Coding)</h2>
+<p>Shearwater 컴퓨터는 3가지 색상으로 상태를 전달합니다:</p>
+
+<div class="color-legend">
+  <div class="color-item c-white">
+    <div class="swatch white">WHITE</div>
+    <div>정상 상태</div>
+    <div style="font-size:0.8em; color:#888;">안전한 범위 내</div>
+  </div>
+  <div class="color-item c-yellow">
+    <div class="swatch yellow">YELLOW</div>
+    <div>경고</div>
+    <div style="font-size:0.8em; color:#888;">위험하진 않지만<br>주의 필요</div>
+  </div>
+  <div class="color-item c-red">
+    <div class="swatch red">RED</div>
+    <div>위험 (점멸)</div>
+    <div style="font-size:0.8em; color:#888;">즉시 대응 필요<br>생명 위협 가능</div>
+  </div>
+</div>
+
+<!-- ===== SECTION 2: MAIN SCREEN LAYOUT ===== -->
+<h2>2. 메인 화면 구조</h2>
+
+<div class="sw-display" style="max-width:340px;">
+  <div class="top-labels">
+    <span>DEPTH</span>
+    <span>TIME</span>
+    <span>STOP</span>
+    <span>TIME</span>
+  </div>
+  <div class="top-values">
+    <span>45.0</span>
+    <span>8</span>
+    <span class="dim">-</span>
+    <span class="dim">-</span>
+  </div>
+  <div class="center-row">
+    <div class="center-label">GasPO2</div>
+    <div class="center-value">1.15</div>
+  </div>
+  <div class="bottom-labels">
+    <span></span>
+    <span>O2/HE</span>
+    <span>NDL</span>
+    <span>TTS</span>
+  </div>
+  <div class="bottom-values">
+    <span>OC</span>
+    <span>21/00</span>
+    <span>12</span>
+    <span>3</span>
+  </div>
+</div>
+
+<div class="explanation">
+  <strong>상단 (Top Row)</strong>: 수심(m) | 다이빙 시간(분) | 감압정지 수심 | 정지 시간<br>
+  <strong>중단 (Centre Row)</strong>: 현재 호흡가스의 ppO2 (커스텀 가능)<br>
+  <strong>하단 (Bottom Row)</strong>: 모드(OC) | 가스 비율 | NDL 또는 GF99 | TTS
+</div>
+
+<!-- ===== SECTION 3: DIVE PROGRESSION ===== -->
+<h2>3. 다이빙 진행 단계별 화면 변화</h2>
+
+<div class="timeline">
+
+<!-- Phase 1: Surface -->
+<div class="phase">
+  <div class="phase-title"><span class="step">1</span> 수면 (입수 전)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span colspan="2" style="grid-column: span 2">SURFACE</span>
+    </div>
+    <div class="top-values">
+      <span>0</span>
+      <span class="dim">-</span>
+      <span style="font-size:0.6em; grid-column: span 2">2<small>h</small>45<small>m</small></span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">.21</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span>NDL</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>21/00</span>
+      <span>0</span>
+      <span>0</span>
+    </div>
+  </div>
+
+  <div class="explanation">
+    수면에서는 <strong>STOP/TIME</strong> 대신 <strong>SURFACE</strong>(수면 휴식 시간)이 표시됩니다.<br>
+    NDL = 0, TTS = 0 → 아직 다이빙 시작 전이므로 감압 의무 없음.
+  </div>
+</div>
+
+<!-- Phase 2: Shallow descent -->
+<div class="phase">
+  <div class="phase-title"><span class="step">2</span> 하강 시작 (~10m, 1분)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span>STOP</span>
+      <span>TIME</span>
+    </div>
+    <div class="top-values">
+      <span>10.2</span>
+      <span>1</span>
+      <span class="dim">-</span>
+      <span class="dim">-</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">.42</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span>NDL</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>21/00</span>
+      <span>99</span>
+      <span>1</span>
+    </div>
+  </div>
+
+  <div class="explanation">
+    <strong>NDL = 99</strong>: 이 수심에서 99분 이상 머물 수 있음 (사실상 무제한)<br>
+    <strong>TTS = 1</strong>: 수면까지 약 1분 소요 (10m/min 상승 기준)
+  </div>
+</div>
+
+<!-- Phase 3: At depth, NDL decreasing -->
+<div class="phase">
+  <div class="phase-title"><span class="step">3</span> 목표 수심 도달 (45m, 3분)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span>STOP</span>
+      <span>TIME</span>
+    </div>
+    <div class="top-values">
+      <span>45.0</span>
+      <span>3</span>
+      <span class="dim">-</span>
+      <span class="dim">-</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">1.15</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span>NDL</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>21/00</span>
+      <span>8</span>
+      <span>5</span>
+    </div>
+  </div>
+
+  <div class="explanation">
+    <strong>NDL = 8</strong>: 이 수심에서 <strong>8분 더 머물면</strong> 감압 의무가 발생함<br>
+    <strong>TTS = 5</strong>: 지금 올라가면 수면까지 5분 소요 (10m/min 기준)<br>
+    45m 에어의 NDL은 짧음 → 빠르게 줄어드는 것에 주의
+  </div>
+</div>
+
+<!-- Phase 4: NDL < 5 - YELLOW WARNING -->
+<div class="phase warning">
+  <div class="phase-title"><span class="step">4</span> NDL < 5분 경고 (45m, 6분)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span>STOP</span>
+      <span>TIME</span>
+    </div>
+    <div class="top-values">
+      <span>45.0</span>
+      <span>6</span>
+      <span class="dim">-</span>
+      <span class="dim">-</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">1.15</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span class="yellow">NDL</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>21/00</span>
+      <span class="yellow">4</span>
+      <span>5</span>
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <strong style="color:#ffc107;">NDL이 노란색(YELLOW)으로 변합니다!</strong><br>
+    NDL이 <strong>5분 미만</strong>이 되면 노란색 경고가 표시됩니다.<br>
+    → 곧 감압 의무가 발생한다는 뜻. 계획된 바텀 타임인지 확인!
+  </div>
+</div>
+
+<!-- Phase 5: NDL = 0, DECO ENTERED -->
+<div class="phase danger">
+  <div class="phase-title"><span class="step">5</span> NDL = 0 → 감압 모드 진입! (45m, 10분)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span style="color:#fff;">STOP</span>
+      <span style="color:#fff;">TIME</span>
+    </div>
+    <div class="top-values">
+      <span>45.0</span>
+      <span>10</span>
+      <span style="color:#fff;">21</span>
+      <span style="color:#fff;">1</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">1.15</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span>NDL</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>21/00</span>
+      <span>0</span>
+      <span>7</span>
+    </div>
+  </div>
+
+  <div class="danger-box">
+    <strong style="color:#f44336;">감압 모드 진입!</strong> 화면이 크게 변합니다:<br><br>
+    1. <strong>STOP = 21</strong>: 첫 감압정지 수심 21m (올라갈 수 있는 가장 얕은 수심)<br>
+    2. <strong>TIME = 1</strong>: 그 수심에서 1분간 정지해야 함<br>
+    3. <strong>NDL = 0</strong>: 더 이상 무감압 시간이 없음<br>
+    4. <strong>TTS = 7</strong>: 모든 감압정지 포함, 수면까지 7분 소요<br><br>
+    <strong>이 시점부터 직접 수면 상승은 불가!</strong> 반드시 감압정지를 수행해야 합니다.
+  </div>
+</div>
+
+<!-- Phase 5.5: NDL Display replacement -->
+<div class="phase">
+  <div class="phase-title"><span class="step">6</span> NDL 자리에 표시할 수 있는 대체 정보</div>
+
+  <p style="margin-bottom:12px; font-size:0.9em;">NDL이 0이 되면 NDL 표시는 의미가 없습니다. <strong>Dive Setup → NDL Display</strong>에서 다음 중 하나로 대체할 수 있습니다:</p>
+
+  <div class="ndl-options">
+    <div class="ndl-opt">
+      <div class="opt-label">GF99</div>
+      <div class="opt-value">20<span style="font-size:0.5em">%</span></div>
+      <div class="opt-desc">현재 과포화 %<br>(M-value 대비)</div>
+    </div>
+    <div class="ndl-opt">
+      <div class="opt-label">CEIL</div>
+      <div class="opt-value">18.5</div>
+      <div class="opt-desc">실제 감압 천장<br>(반올림 안 한 값)</div>
+    </div>
+    <div class="ndl-opt">
+      <div class="opt-label">@+5</div>
+      <div class="opt-value">12</div>
+      <div class="opt-desc">5분 더 머물면<br>TTS가 이 값</div>
+    </div>
+    <div class="ndl-opt">
+      <div class="opt-label" style="font-size:0.7em;">&Delta;+5</div>
+      <div class="opt-value">4</div>
+      <div class="opt-desc">5분 더 머물면<br>TTS 증가분</div>
+    </div>
+    <div class="ndl-opt">
+      <div class="opt-label">TTS</div>
+      <div class="opt-value">35</div>
+      <div class="opt-desc">수면까지<br>총 소요 시간</div>
+    </div>
+  </div>
+
+  <div class="key-point">
+    <strong style="color:#4caf50;">권장 설정 (테크니컬 다이버):</strong><br>
+    NDL Display → <strong>GF99</strong> 또는 <strong>CEIL</strong><br>
+    Centre Row 좌/우 → <strong>@+5 / &Delta;+5</strong> 조합<br><br>
+    GF99: 현재 과포화 수준을 실시간으로 파악<br>
+    CEIL: 감압 천장을 정밀하게 확인 (3m 단위 반올림 전)
+  </div>
+</div>
+
+<!-- Phase 6: Ascending with deco stops -->
+<div class="phase">
+  <div class="phase-title"><span class="step">7</span> 상승 시작 → 감압정지 수행 (21m)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span>STOP</span>
+      <span>TIME</span>
+    </div>
+    <div class="top-values">
+      <span>21.0<span class="ascent-arrows safe"><span>&#9650;</span><span>&#9650;</span></span></span>
+      <span>15</span>
+      <span>21</span>
+      <span>2</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">1.15</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span>GF99</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>21/00</span>
+      <span>25<small>%</small></span>
+      <span>12</span>
+    </div>
+  </div>
+
+  <div class="explanation">
+    <strong>상승 속도 표시</strong>: DEPTH 옆 화살표<br>
+    - 화살표 2개, 흰색 = 약 6 m/min (안전)<br>
+    <strong>STOP 21 / TIME 2</strong>: 21m에서 2분간 정지 필요<br>
+    <strong>GF99 = 25%</strong>: 과포화 수준 25% → 안전 구간
+  </div>
+</div>
+
+<!-- Phase 7: Gas switch at 21m -->
+<div class="phase success">
+  <div class="phase-title"><span class="step">8</span> 가스 스위치 (21m → EAN50)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span>STOP</span>
+      <span>TIME</span>
+    </div>
+    <div class="top-values">
+      <span>21.0</span>
+      <span>16</span>
+      <span>21</span>
+      <span>5</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">1.55</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span class="yellow">O2/HE</span>
+      <span>GF99</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span class="yellow">21/00</span>
+      <span>30<small>%</small></span>
+      <span>25</span>
+    </div>
+  </div>
+
+  <div class="key-point">
+    <strong style="color:#ffc107;">O2/HE가 노란색</strong> = 더 좋은 감압가스가 있다는 표시!<br><br>
+    지금 21m에서 EAN50으로 전환해야 합니다:<br>
+    1. MENU 2회 누르기 → "SELECT GAS" 메뉴<br>
+    2. EAN50 (50/00) 선택 → SELECT 버튼<br>
+    3. 화면에 <strong>50/00</strong> 표시, ppO2 = 1.55 확인
+  </div>
+
+  <div class="sw-display" style="margin-top:15px;">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span>STOP</span>
+      <span>TIME</span>
+    </div>
+    <div class="top-values">
+      <span>21.0</span>
+      <span>16</span>
+      <span>18</span>
+      <span>2</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">1.55</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span>GF99</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>50/00</span>
+      <span>32<small>%</small></span>
+      <span>20</span>
+    </div>
+  </div>
+
+  <div class="explanation">
+    가스 전환 후 <strong>TTS가 감소</strong>합니다 (25 → 20분).<br>
+    EAN50의 높은 산소 비율이 질소 배출을 가속시키기 때문.<br>
+    <strong>STOP이 18m</strong>으로 변경 = 다음 정지 수심이 18m
+  </div>
+</div>
+
+<!-- Phase 8: Shallow stop violation -->
+<div class="phase danger">
+  <div class="phase-title"><span class="step">9</span> 감압정지 위반 시 (STOP보다 얕게 상승)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span>STOP</span>
+      <span>TIME</span>
+    </div>
+    <div class="top-values">
+      <span>15.0</span>
+      <span>22</span>
+      <span class="flash-red">18</span>
+      <span class="flash-red">2</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">1.25</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span>GF99</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>50/00</span>
+      <span class="red">55<small>%</small></span>
+      <span>18</span>
+    </div>
+  </div>
+
+  <div class="danger-box">
+    <strong style="color:#f44336;">STOP과 TIME이 빨간색으로 점멸!</strong><br><br>
+    현재 수심 15m이지만 STOP은 18m → <strong>정지 수심보다 얕은 곳에 있음!</strong><br>
+    즉시 18m 이상으로 하강해야 합니다.<br><br>
+    1분 이상 위반 시 <strong>MISSED DECO</strong> 경고가 추가로 표시됩니다.
+  </div>
+</div>
+
+<!-- Phase 9: Deco Clear -->
+<div class="phase success">
+  <div class="phase-title"><span class="step">10</span> 감압 완료 (Deco Clear)</div>
+
+  <div class="sw-display">
+    <div class="top-labels">
+      <span>DEPTH</span>
+      <span>TIME</span>
+      <span style="grid-column: span 2; color:#4caf50;">Deco</span>
+    </div>
+    <div class="top-values">
+      <span>3.0</span>
+      <span>52</span>
+      <span style="grid-column: span 2; color:#4caf50; font-size:0.7em;">Clear</span>
+    </div>
+    <div class="center-row">
+      <div class="center-label">GasPO2</div>
+      <div class="center-value">.65</div>
+    </div>
+    <div class="bottom-labels">
+      <span></span>
+      <span>O2/HE</span>
+      <span>NDL</span>
+      <span>TTS</span>
+    </div>
+    <div class="bottom-values">
+      <span>OC</span>
+      <span>50/00</span>
+      <span>99</span>
+      <span>0</span>
+    </div>
+  </div>
+
+  <div class="key-point">
+    <strong style="color:#4caf50;">Deco Clear!</strong><br>
+    모든 감압 의무를 완료했습니다.<br>
+    - STOP/TIME 자리에 <strong>"Deco Clear"</strong> 표시<br>
+    - <strong>NDL = 99</strong>로 복귀 → 이제 안전하게 수면 상승 가능<br>
+    - <strong>TTS = 0</strong> → 감압 의무 없음
+  </div>
+</div>
+
+</div><!-- end timeline -->
+
+<!-- ===== SECTION 4: ASCENT RATE ===== -->
+<h2>4. 상승 속도 표시</h2>
+
+<p>수심 옆에 <strong>화살표 바 그래프</strong>로 현재 상승 속도를 표시합니다:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>화살표</th>
+      <th>속도</th>
+      <th>색상</th>
+      <th>의미</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="font-family:monospace; font-size:1.2em;">&#9650;&#9650;</td>
+      <td>~6 m/min</td>
+      <td class="white">흰색</td>
+      <td>안전 (정상 속도)</td>
+    </tr>
+    <tr>
+      <td style="font-family:monospace; font-size:1.2em;">&#9650;&#9650;&#9650;</td>
+      <td>~9 m/min</td>
+      <td class="white">흰색</td>
+      <td>안전 (권장 최대)</td>
+    </tr>
+    <tr>
+      <td style="font-family:monospace; font-size:1.2em;">&#9650;&#9650;&#9650;&#9650;</td>
+      <td>~12 m/min</td>
+      <td class="yellow">노란색</td>
+      <td>경고 - 속도 줄이기</td>
+    </tr>
+    <tr>
+      <td style="font-family:monospace; font-size:1.2em;">&#9650;&#9650;&#9650;&#9650;&#9650;</td>
+      <td>~15 m/min</td>
+      <td class="yellow">노란색</td>
+      <td>경고 - 즉시 감속</td>
+    </tr>
+    <tr>
+      <td style="font-family:monospace; font-size:1.2em; color:#f44336;">&#9650;&#9650;&#9650;&#9650;&#9650;&#9650;</td>
+      <td>15+ m/min</td>
+      <td class="red">빨간 점멸</td>
+      <td>위험! 감압병 위험</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="warning-box">
+  <strong>중요:</strong> 컴퓨터 감압 계산은 <strong>10 m/min (33 ft/min)</strong> 상승 속도를 기준으로 합니다.<br>
+  이보다 빠르거나 느리면 TTS 예측이 달라질 수 있습니다.<br><br>
+  <strong>20 m/min (66 ft/min)</strong> 이상이 1분 이상 지속되면 → <strong>FAST ASCENT</strong> 경고!
+</div>
+
+<!-- ===== SECTION 5: ALERT DISPLAYS ===== -->
+<h2>5. 경고 화면 (Alert Displays)</h2>
+
+<p style="font-size:0.9em; margin-bottom:15px;">경고 메시지는 <strong>노란색</strong>으로 표시되며, SELECT(오른쪽) 버튼을 눌러 해제합니다.</p>
+
+<!-- MISSED DECO -->
+<div class="phase danger">
+  <h3>MISSED DECO (감압정지 위반)</h3>
+  <div class="alert-display">
+    <div class="top-labels" style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; font-size:0.55em; color:#00bcd4;">
+      <span>DEPTH</span><span>TIME</span><span>STOP</span><span>TIME</span>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; font-size:1.4em; font-weight:bold; color:#fff;">
+      <span>15</span><span>42</span><span class="red">18</span><span class="red">2</span>
+    </div>
+    <div style="text-align:center; margin:4px 0;">
+      <div style="font-size:0.55em; color:#00bcd4;">GasPO2</div>
+      <div style="font-size:1.4em; font-weight:bold;">1.25</div>
+    </div>
+    <div class="alert-bar">
+      <span class="yellow">Error</span>
+      <span class="yellow">Confirm</span>
+    </div>
+    <div class="alert-msg flash-yellow">MISSED DECO</div>
+  </div>
+  <div class="explanation">
+    감압정지 수심(18m)보다 얕은 곳(15m)에 <strong>1분 이상</strong> 머물 때 발생.<br>
+    → 즉시 STOP 수심 이하로 하강하세요.<br>
+    → 다이빙 중 1회 + 다이빙 종료 후 1회 표시됩니다.
+  </div>
+</div>
+
+<!-- FAST ASCENT -->
+<div class="phase danger">
+  <h3>FAST ASCENT (과속 상승)</h3>
+  <div class="alert-display">
+    <div class="top-labels" style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; font-size:0.55em; color:#00bcd4;">
+      <span>DEPTH</span><span>TIME</span><span>STOP</span><span>TIME</span>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; font-size:1.4em; font-weight:bold; color:#fff;">
+      <span>45<span style="color:#f44336; font-size:0.6em;">&#9650;&#9650;&#9650;&#9650;&#9650;&#9650;</span></span>
+      <span>35</span>
+    </div>
+    <div style="text-align:center; margin:4px 0;">
+      <div style="font-size:0.55em; color:#00bcd4;">GasPO2</div>
+      <div style="font-size:1.4em; font-weight:bold;">1.12</div>
+    </div>
+    <div class="alert-bar">
+      <span class="yellow">Error</span>
+      <span class="yellow">Confirm</span>
+    </div>
+    <div class="alert-msg flash-yellow">FAST ASCENT</div>
+  </div>
+  <div class="explanation">
+    상승 속도가 <strong>20 m/min (66 ft/min)</strong> 이상으로 1분 이상 지속될 때 발생.<br>
+    → 즉시 상승 속도를 줄이세요 (9 m/min 이하 권장).<br>
+    → 해제(Confirm) 후에도 조건이 지속되면 다시 나타납니다.
+  </div>
+</div>
+
+<!-- HIGH PPO2 -->
+<div class="phase danger">
+  <h3>HIGH PPO2 (산소 분압 초과)</h3>
+  <div class="alert-display">
+    <div class="top-labels" style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; font-size:0.55em; color:#00bcd4;">
+      <span>DEPTH</span><span>TIME</span><span>STOP</span><span>TIME</span>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; font-size:1.4em; font-weight:bold; color:#fff;">
+      <span>24</span><span>7</span><span>50</span><span>1</span>
+    </div>
+    <div style="text-align:center; margin:4px 0;">
+      <div style="font-size:0.55em; color:#f44336;">High PPO2</div>
+      <div style="font-size:1.2em; font-weight:bold;">
+        <span class="flash-red">1.76</span>
+      </div>
+    </div>
+    <div class="alert-bar">
+      <span class="yellow">Error</span>
+      <span class="yellow">Confirm</span>
+    </div>
+    <div class="alert-msg flash-yellow">HIGH PPO2</div>
+  </div>
+  <div class="explanation">
+    ppO2가 <strong>1.6 ATA를 초과</strong>한 상태가 30초 이상 지속될 때.<br>
+    → 센터 로우에 <strong>"High PPO2"</strong>가 빨간색으로 상시 표시됨.<br>
+    → 안전한 ppO2 범위로 돌아오면 자동 해제.<br>
+    → <strong>즉시 상승하거나 낮은 FO2 가스로 전환!</strong>
+  </div>
+</div>
+
+<!-- HIGH CNS -->
+<div class="phase warning">
+  <h3>HIGH CNS (산소독성 경고)</h3>
+  <div class="alert-display">
+    <div style="text-align:center; padding:8px;">
+      <div style="font-size:0.55em; color:#00bcd4;">CNS</div>
+      <div style="font-size:1.6em; font-weight:bold; color:#ffc107;">90%</div>
+    </div>
+    <div class="alert-bar">
+      <span class="yellow">Error</span>
+      <span class="yellow">Confirm</span>
+    </div>
+    <div class="alert-msg" style="color:#ffc107;">HIGH CNS</div>
+  </div>
+  <div class="explanation">
+    CNS 시계가 <strong>90%</strong>를 초과할 때 경고.<br>
+    → 낮은 ppO2의 가스로 전환하거나 더 얕은 수심으로 상승.
+  </div>
+</div>
+
+<!-- ===== SECTION 6: PERDIX vs TERIC ===== -->
+<h2>6. Perdix AI vs Teric 차이점</h2>
+
+<div class="model-note">
+  <div class="model-title">Perdix AI</div>
+  - 직사각형 디스플레이<br>
+  - 피에조 버튼 2개 (MENU / SELECT)<br>
+  - 최대 2개 트랜스미터 (T1, T2)<br>
+  - NDL Display 설정: Dive Setup → NDL Display
+</div>
+
+<div class="model-note">
+  <div class="model-title">Teric</div>
+  - 원형 디스플레이 (시계형)<br>
+  - 피에조 버튼 4개<br>
+  - 최대 2개 트랜스미터 (T1, T2)<br>
+  - 컬러 AMOLED → 색상 구분이 더 선명<br>
+  - <strong>동일한 감압 알고리즘 (Buhlmann ZHL-16C + GF)</strong><br>
+  - <strong>NDL → 감압 전환 로직은 Perdix와 완전 동일</strong>
+</div>
+
+<div class="key-point">
+  <strong style="color:#4caf50;">핵심:</strong>
+  두 컴퓨터의 <strong>감압 계산 엔진은 완전히 동일</strong>합니다.<br>
+  화면 형태만 다를 뿐, NDL 경고, 색상 체계, STOP/TIME 표시, 상승 속도 경고 등
+  모든 로직은 같습니다.
+</div>
+
+<!-- ===== SECTION 7: SUMMARY ===== -->
+<h2>7. 한눈에 보는 NDL → 감압 전환</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>상태</th>
+      <th>NDL</th>
+      <th>STOP/TIME</th>
+      <th>색상</th>
+      <th>행동</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>안전 구간</td>
+      <td>6분+</td>
+      <td>비어있음</td>
+      <td class="white">흰색</td>
+      <td>계속 다이빙 가능</td>
+    </tr>
+    <tr>
+      <td>경고</td>
+      <td class="yellow">5분 미만</td>
+      <td>비어있음</td>
+      <td class="yellow">노란색</td>
+      <td>바텀 타임 확인, 상승 준비</td>
+    </tr>
+    <tr>
+      <td>감압 진입</td>
+      <td>0</td>
+      <td>수심/시간 표시</td>
+      <td class="white">흰색</td>
+      <td>계획대로 감압 수행</td>
+    </tr>
+    <tr>
+      <td>정지 위반</td>
+      <td>0</td>
+      <td class="red">빨간 점멸</td>
+      <td class="red">빨간 점멸</td>
+      <td>즉시 STOP 수심으로 하강!</td>
+    </tr>
+    <tr>
+      <td>감압 완료</td>
+      <td>99</td>
+      <td>Deco Clear</td>
+      <td style="color:#4caf50;">초록</td>
+      <td>안전하게 수면 상승</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== SECTION 8: SETTINGS ===== -->
+<h2>8. 권장 설정 경로</h2>
+
+<div class="phase">
+  <h3>NDL Display 변경</h3>
+  <div class="explanation">
+    <strong>경로:</strong> Dive Setup → NDL Display<br>
+    <strong>권장:</strong> GF99 (과포화 %) 또는 CEIL (실제 천장)<br>
+    <strong>변경 시점:</strong> 수면에서 또는 다이빙 중 모두 변경 가능
+  </div>
+</div>
+
+<div class="phase">
+  <h3>GF (Conservatism) 설정</h3>
+  <div class="explanation">
+    <strong>경로:</strong> System Setup → Deco Setup → Conserv (GF)<br>
+    <strong>권장:</strong> GF 50/70 (현재 표준)<br>
+    <strong>주의:</strong> 다이빙 중에는 GF High만 변경 가능 (GF Low는 수면에서만)
+  </div>
+</div>
+
+<div class="phase">
+  <h3>Centre Row 커스텀</h3>
+  <div class="explanation">
+    <strong>경로:</strong> System Setup → Centre Row<br>
+    <strong>옵션:</strong> Left / Center(PPO2 고정) / Right<br>
+    <strong>권장:</strong> Left = AI Mini (잔압), Right = @+5 또는 &Delta;+5
+  </div>
+</div>
+
+<footer>
+  Shearwater Perdix Operating Manual (DocRev B) 기반 작성<br>
+  Perdix AI / Teric 공통 적용<br>
+  TDI Advanced Nitrox & Decompression Procedures 교육용<br><br>
+  이 자료는 학습 보조 도구이며, 실제 교육과 인증을 대체하지 않습니다.
+</footer>
+
+</body>
+</html>

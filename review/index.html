@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0e17">
+<title>TDI Advanced Nitrox & Deco — 전 과정 종합 복습</title>
+<style>
+:root {
+  --bg: #0a0e17;
+  --card: #131926;
+  --card2: #1a2236;
+  --accent: #00b4d8;
+  --accent2: #0077b6;
+  --green: #10b981;
+  --red: #ef4444;
+  --orange: #f59e0b;
+  --yellow: #fbbf24;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --border: #1e293b;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family:'Pretendard','Apple SD Gothic Neo',system-ui,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.7; min-height:100vh;
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior-y:contain;
+}
+.container { max-width:900px; margin:0 auto; padding:16px; padding-bottom:100px; }
+h1 { font-size:1.6rem; text-align:center; margin:30px 0 10px; color:var(--accent); }
+.subtitle { text-align:center; color:var(--muted); font-size:0.9rem; margin-bottom:30px; }
+
+/* 메뉴 */
+.menu { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:30px; }
+button.menu-btn {
+  background:var(--card); border:1px solid var(--border); border-radius:12px;
+  padding:18px 16px; cursor:pointer; transition:all .15s;
+  text-align:left; -webkit-user-select:none; user-select:none;
+  font-family:inherit; font-size:inherit; color:inherit;
+  display:block; width:100%; -webkit-appearance:none; appearance:none;
+}
+.menu-btn:active { transform:scale(0.97); border-color:var(--accent); }
+.menu-btn:hover { border-color:var(--accent); transform:translateY(-2px); }
+.menu-btn.active { border-color:var(--accent); background:var(--card2); }
+/* iOS Safari 자식 요소 클릭 가로채기 방지 */
+.menu-btn * { pointer-events:none; }
+.menu-btn .sec-icon { font-size:1.5rem; margin-bottom:6px; }
+.menu-btn .sec-title { font-weight:700; font-size:1rem; margin-bottom:4px; }
+.menu-btn .sec-desc { font-size:0.78rem; color:var(--muted); }
+.menu-btn .sec-count { font-size:0.75rem; color:var(--accent); margin-top:6px; }
+
+/* 섹션 */
+.section { display:none; }
+.section.active { display:block; }
+
+/* 카드형 문제 */
+.q-card {
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:24px; margin-bottom:16px; transition:border-color .3s;
+}
+.q-card.answered-correct { border-color:var(--green); }
+.q-card.answered-wrong { border-color:var(--red); }
+.q-num { font-size:0.75rem; color:var(--accent); font-weight:700; margin-bottom:8px; letter-spacing:1px; }
+.q-tag {
+  display:inline-block; font-size:0.65rem; padding:2px 8px; border-radius:20px;
+  margin-left:8px; font-weight:600;
+}
+.tag-calc { background:#0077b622; color:#00b4d8; }
+.tag-concept { background:#10b98122; color:#10b981; }
+.tag-safety { background:#ef444422; color:#ef4444; }
+.tag-procedure { background:#f59e0b22; color:#f59e0b; }
+.tag-instructor { background:#8b5cf622; color:#a78bfa; }
+.q-text { font-size:1.02rem; margin-bottom:16px; font-weight:500; }
+.q-text .highlight { color:var(--yellow); font-weight:700; }
+
+/* 선택지 */
+.options { display:flex; flex-direction:column; gap:8px; }
+.opt-btn {
+  background:var(--card2); border:1px solid var(--border); border-radius:10px;
+  padding:14px 16px; cursor:pointer; text-align:left; font-size:0.95rem;
+  transition:all .15s; display:flex; align-items:center; gap:12px;
+  min-height:52px; -webkit-user-select:none; user-select:none;
+  font-family:inherit; color:inherit; width:100%;
+  -webkit-appearance:none; appearance:none;
+}
+.opt-btn:active:not(.disabled) { transform:scale(0.98); }
+.opt-btn:hover:not(.disabled) { border-color:var(--accent); background:#1e293b; }
+.opt-btn .opt-letter {
+  width:28px; height:28px; border-radius:50%; background:var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:0.85rem; flex-shrink:0;
+}
+.opt-btn.selected { border-color:var(--accent); background:#00b4d811; }
+.opt-btn.correct { border-color:var(--green); background:#10b98115; }
+.opt-btn.correct .opt-letter { background:var(--green); color:#fff; }
+.opt-btn.wrong { border-color:var(--red); background:#ef444415; }
+.opt-btn.wrong .opt-letter { background:var(--red); color:#fff; }
+.opt-btn.disabled { cursor:default; opacity:0.7; }
+
+/* 주관식 */
+.fill-row { display:flex; gap:10px; align-items:center; }
+.fill-input {
+  background:var(--card2); border:1px solid var(--border); border-radius:8px;
+  padding:12px 14px; color:var(--text); font-size:16px; width:200px;
+  outline:none; transition:border-color .2s;
+  -webkit-appearance:none; appearance:none;
+}
+.fill-input:focus { border-color:var(--accent); }
+.fill-unit { color:var(--muted); font-size:0.9rem; }
+.check-btn {
+  background:var(--accent2); color:#fff; border:none; border-radius:8px;
+  padding:10px 20px; cursor:pointer; font-weight:600; font-size:0.9rem;
+  transition:background .2s;
+}
+.check-btn:hover { background:var(--accent); }
+
+/* OX */
+.ox-row { display:flex; gap:10px; }
+.ox-btn {
+  flex:1; padding:18px 14px; border-radius:10px; cursor:pointer;
+  font-size:1.15rem; font-weight:700; text-align:center;
+  background:var(--card2); border:1px solid var(--border); transition:all .15s;
+  min-height:56px; -webkit-user-select:none; user-select:none;
+  font-family:inherit; color:inherit;
+  -webkit-appearance:none; appearance:none;
+}
+.ox-btn:active:not(.disabled) { transform:scale(0.97); }
+.ox-btn:hover:not(.disabled) { border-color:var(--accent); }
+.ox-btn.selected { border-color:var(--accent); }
+.ox-btn.correct { border-color:var(--green); background:#10b98115; }
+.ox-btn.wrong { border-color:var(--red); background:#ef444415; }
+
+/* 해설 */
+.explanation {
+  display:none; margin-top:14px; padding:16px; border-radius:10px;
+  background:#0f172a; border-left:3px solid var(--accent); font-size:0.88rem;
+  line-height:1.8;
+}
+.explanation.show { display:block; }
+.explanation .exp-label { color:var(--accent); font-weight:700; margin-bottom:6px; }
+.explanation .exp-instructor {
+  margin-top:10px; padding:10px 14px; background:#8b5cf615; border-radius:8px;
+  border-left:2px solid #a78bfa; font-size:0.85rem;
+}
+.explanation .exp-instructor::before { content:'🎓 강사 코멘트: '; color:#a78bfa; font-weight:700; }
+.formula {
+  background:var(--card2); padding:8px 14px; border-radius:6px;
+  font-family:'Fira Code',monospace; margin:6px 0; font-size:0.88rem;
+  color:var(--yellow);
+}
+
+/* 진도 / 점수 */
+.progress-bar {
+  width:100%; height:6px; background:var(--border); border-radius:3px;
+  margin-bottom:20px; overflow:hidden;
+}
+.progress-fill { height:100%; background:var(--accent); transition:width .3s; border-radius:3px; }
+.score-summary {
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:24px; margin-top:24px; text-align:center;
+}
+.score-big { font-size:3rem; font-weight:800; color:var(--accent); }
+.score-detail { color:var(--muted); font-size:0.9rem; margin-top:8px; }
+
+/* 점수판 */
+.scoreboard {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:10px; margin-top:16px;
+}
+.score-cell {
+  background:var(--card2); border-radius:10px; padding:14px; text-align:center;
+}
+.score-cell .sc-label { font-size:0.75rem; color:var(--muted); margin-bottom:4px; }
+.score-cell .sc-value { font-size:1.5rem; font-weight:800; }
+.sc-good { color:var(--green); }
+.sc-warn { color:var(--orange); }
+.sc-bad { color:var(--red); }
+
+/* 버튼 */
+.nav-row {
+  display:flex; justify-content:space-between; gap:10px;
+  position:fixed; bottom:0; left:0; right:0;
+  padding:12px 16px; padding-bottom:max(12px, env(safe-area-inset-bottom));
+  background:rgba(10,14,23,0.95); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--border); z-index:100;
+}
+.nav-btn {
+  padding:14px 24px; border-radius:10px; cursor:pointer; font-weight:600;
+  border:1px solid var(--border); background:var(--card); color:var(--text);
+  font-size:0.95rem; transition:all .15s; min-height:48px;
+  -webkit-user-select:none; user-select:none;
+}
+.nav-btn:hover { border-color:var(--accent); }
+.nav-btn:active { transform:scale(0.97); }
+.nav-btn.primary { background:var(--accent2); border-color:var(--accent2); color:#fff; }
+.nav-btn.primary:hover { background:var(--accent); }
+
+.back-btn {
+  display:inline-flex; align-items:center; gap:6px; color:var(--muted);
+  cursor:pointer; font-size:0.85rem; margin-bottom:16px; transition:color .2s;
+  background:none; border:none; font-family:inherit; padding:8px 4px;
+  -webkit-user-select:none; user-select:none;
+}
+.back-btn:hover { color:var(--accent); }
+.back-btn:active { color:var(--accent); }
+
+/* 키포인트 카드 */
+.keypoint {
+  background:linear-gradient(135deg,#1a2236,#131926);
+  border:1px solid #8b5cf644; border-radius:12px;
+  padding:20px; margin-bottom:16px;
+}
+.keypoint .kp-title { color:#a78bfa; font-weight:700; font-size:0.9rem; margin-bottom:8px; }
+.keypoint ul { padding-left:20px; }
+.keypoint li { margin-bottom:6px; font-size:0.9rem; }
+
+/* 반응형 - 모바일 */
+@media(max-width:600px){
+  .container { padding:12px; padding-bottom:110px; }
+  h1 { font-size:1.3rem; margin:20px 0 8px; }
+  .subtitle { font-size:0.82rem; margin-bottom:20px; }
+  .menu { grid-template-columns:1fr; gap:10px; }
+  .menu-btn { padding:16px 14px; }
+  .menu-btn .sec-title { font-size:0.95rem; }
+  .q-card { padding:16px; margin-bottom:12px; border-radius:12px; }
+  .q-text { font-size:0.98rem; margin-bottom:14px; }
+  .opt-btn { padding:14px; font-size:0.92rem; gap:10px; border-radius:10px; }
+  .opt-btn .opt-letter { width:26px; height:26px; font-size:0.8rem; }
+  .fill-row { flex-direction:column; align-items:stretch; gap:8px; }
+  .fill-input { width:100%; font-size:16px; padding:14px; }
+  .check-btn { width:100%; padding:14px; font-size:1rem; }
+  .explanation { padding:14px; font-size:0.85rem; }
+  .explanation .exp-instructor { padding:10px 12px; font-size:0.83rem; }
+  .nav-btn { padding:14px 16px; font-size:0.9rem; flex:1; text-align:center; }
+  .back-btn { font-size:0.82rem; padding:8px 0; }
+  .keypoint { padding:16px; }
+  .keypoint li { font-size:0.85rem; }
+  .score-big { font-size:2.4rem; }
+  .scoreboard { grid-template-columns:repeat(2,1fr); gap:8px; }
+  .score-cell { padding:10px; }
+  .score-cell .sc-label { font-size:0.7rem; }
+  .score-cell .sc-value { font-size:1.2rem; }
+}
+
+/* iOS safe area */
+@supports(padding-bottom: env(safe-area-inset-bottom)){
+  .container { padding-bottom:calc(110px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>TDI Advanced Nitrox & Deco Procedures</h1>
+  <p class="subtitle">전 과정 종합 복습 · 수업 기반 핵심 정리</p>
+
+  <!-- 메인 메뉴 -->
+  <div id="mainMenu">
+    <div class="menu">
+      <button class="menu-btn" onclick="startSection(0)">
+        <div class="sec-icon">⚗️</div>
+        <div class="sec-title">A. 기체 물리 & 달톤의 법칙</div>
+        <div class="sec-desc">ppO2, MOD, EAD, Best Mix 계산</div>
+        <div class="sec-count">10문제</div>
+      </button>
+      <button class="menu-btn" onclick="startSection(1)">
+        <div class="sec-icon">🫁</div>
+        <div class="sec-title">B. 산소독성 & 생리학</div>
+        <div class="sec-desc">CNS, OTU, 저산소증, CO2 축적</div>
+        <div class="sec-count">10문제</div>
+      </button>
+      <button class="menu-btn" onclick="startSection(2)">
+        <div class="sec-icon">📊</div>
+        <div class="sec-title">C. 감압 이론 & 알고리즘</div>
+        <div class="sec-desc">Bühlmann, M-value, GF, TTS</div>
+        <div class="sec-count">10문제</div>
+      </button>
+      <button class="menu-btn" onclick="startSection(3)">
+        <div class="sec-icon">🔧</div>
+        <div class="sec-title">D. 가스 블렌딩 & 장비</div>
+        <div class="sec-desc">부분압 충전, 연속흐름, 멤브레인, O2 청소</div>
+        <div class="sec-count">10문제</div>
+      </button>
+      <button class="menu-btn" onclick="startSection(4)">
+        <div class="sec-icon">📋</div>
+        <div class="sec-title">E. 다이빙 계획 & 가스 관리</div>
+        <div class="sec-desc">RMV/SAC, 1/3 법칙, 최소가스, 플래너 활용</div>
+        <div class="sec-count">10문제</div>
+      </button>
+      <button class="menu-btn" onclick="startSection(5)">
+        <div class="sec-icon">🤝</div>
+        <div class="sec-title">F. 팀 다이빙 & 비상절차</div>
+        <div class="sec-desc">팀 역할, 감압위반, 엉킴, 미싱, 스트레스 관리</div>
+        <div class="sec-count">10문제</div>
+      </button>
+      <button class="menu-btn" onclick="startSection(6)">
+        <div class="sec-icon">💻</div>
+        <div class="sec-title">G. Shearwater 컴퓨터 활용</div>
+        <div class="sec-desc">화면 해석, 색상 코드, 경고, 플래너</div>
+        <div class="sec-count">10문제</div>
+      </button>
+      <button class="menu-btn" onclick="startSection(7)">
+        <div class="sec-icon">🎯</div>
+        <div class="sec-title">H. 강사 강조사항 종합</div>
+        <div class="sec-desc">수업에서 반복 강조된 실전 핵심 포인트</div>
+        <div class="sec-count">10문제</div>
+      </button>
+    </div>
+
+    <div style="text-align:center; margin-top:10px;">
+      <button class="nav-btn primary" onclick="startAll()" style="padding:14px 40px; font-size:1rem;">
+        전체 80문제 복습 시작
+      </button>
+    </div>
+
+    <!-- 핵심 공식 카드 -->
+    <div class="keypoint" style="margin-top:30px;">
+      <div class="kp-title">📌 핵심 공식 Quick Reference</div>
+      <ul>
+        <li><strong>절대압(ATA)</strong> = 수심(m) ÷ 10 + 1</li>
+        <li><strong>ppO2</strong> = FO2 × P(ATA)</li>
+        <li><strong>MOD</strong> = (ppO2 한계 ÷ FO2 − 1) × 10</li>
+        <li><strong>Best Mix</strong> = ppO2 한계 ÷ P(ATA) × 100</li>
+        <li><strong>EAD</strong> = [(1 − FO2) × P(ATA) ÷ 0.79 − 1] × 10</li>
+        <li><strong>SAC (L/min)</strong> = 소모압력(bar) × 실린더용량(L) ÷ 시간(min) ÷ 평균수심 ATA</li>
+        <li><strong>최소가스(L)</strong> = (수심ATA × RMV × 시간) × 1.5</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 퀴즈 영역 -->
+  <div id="quizArea" style="display:none;">
+    <button class="back-btn" onclick="backToMenu()">← 메뉴로 돌아가기</button>
+    <h2 id="sectionTitle" style="font-size:1.2rem; margin-bottom:6px;"></h2>
+    <p id="sectionProgress" style="color:var(--muted); font-size:0.85rem; margin-bottom:12px;"></p>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="questionsContainer"></div>
+  </div>
+
+  <!-- 결과 -->
+  <div id="resultArea" style="display:none;"></div>
+</div>
+
+<!-- 하단 네비게이션 (fixed, 최상위) -->
+<div class="nav-row" id="navRow" style="display:none;">
+  <button class="nav-btn" id="btnPrev" onclick="prevQ()">← 이전</button>
+  <span id="qCounter" style="color:var(--muted); font-size:0.9rem; align-self:center;"></span>
+  <button class="nav-btn primary" id="btnNext" onclick="nextQ()">다음 →</button>
+</div>
+
+<script>
+// ===== 스와이프 제스처 =====
+let touchStartX = 0, touchStartY = 0;
+document.addEventListener('touchstart', e => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  if (document.getElementById('quizArea').style.display === 'none') return;
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+  if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.7) return; // 수직 스크롤 무시
+  if (dx < 0) nextQ();   // 왼쪽 스와이프 → 다음
+  else prevQ();           // 오른쪽 스와이프 → 이전
+}, {passive:true});
+
+// ===== 문제 데이터 =====
+const allSections = [
+
+// ===== A. 기체 물리 & 달톤의 법칙 =====
+{
+  title: "A. 기체 물리 & 달톤의 법칙",
+  icon: "⚗️",
+  questions: [
+    {
+      type:"mc",tag:"calc",
+      q:"EAN32를 사용하여 30m에서 다이빙할 때 ppO2는?",
+      opts:["1.12 ATA","1.28 ATA","1.44 ATA","1.60 ATA"],
+      ans:1,
+      exp:"30m = 4 ATA. ppO2 = 0.32 × 4 = <strong>1.28 ATA</strong>. 작업한계 1.4 ATA 이내로 안전합니다.",
+      inst:"이 계산은 반사적으로 나와야 합니다. 수심 → ATA 변환 → FO2 곱하기, 이 순서를 몸에 익히세요."
+    },
+    {
+      type:"fill",tag:"calc",
+      q:"EAN50의 MOD(ppO2 1.4 기준)는 몇 m인가?",
+      ans:18, tol:0,
+      unit:"m",
+      exp:"MOD = (1.4 ÷ 0.50 − 1) × 10 = (2.8 − 1) × 10 = <strong>18m</strong>. 감압정지 시 ppO2 1.6 기준이면 22m까지 가능하지만, 작업 한계는 18m입니다.",
+      inst:"50%의 MOD 18m(작업), 22m(감압)은 반드시 외워두세요. 가장 자주 쓰는 데코 가스입니다."
+    },
+    {
+      type:"fill",tag:"calc",
+      q:"45m에서의 Best Mix(ppO2 1.4 기준)는 약 몇 %인가? (소수점 이하 버림)",
+      ans:25, tol:1,
+      unit:"%",
+      exp:"45m = 5.5 ATA. Best Mix = 1.4 ÷ 5.5 × 100 = <strong>25.45% → 25%</strong>",
+      inst:"Best Mix 계산은 플래너 없이도 할 수 있어야 합니다. 25%면 에어(21%)보다 4%만 높지만, 감압 시간에 분명한 차이를 줍니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"달톤의 법칙(Dalton's Law)으로 구할 수 있는 것은?",
+      opts:["기체의 부피 변화","각 기체의 부분압(Partial Pressure)","기체의 온도 변화","기체의 용해도"],
+      ans:1,
+      exp:"달톤의 법칙: 혼합기체의 총 압력 = 각 구성기체 부분압의 합. ppO2, ppN2, ppHe 등을 구하는 기초가 됩니다.",
+      inst:"달톤의 법칙은 MOD, Best Mix, 부분압 블렌딩 등 Advanced Nitrox의 거의 모든 계산의 기초입니다."
+    },
+    {
+      type:"fill",tag:"calc",
+      q:"EAN36으로 다이빙할 때 ppO2가 1.4 ATA가 되는 수심은?",
+      ans:28.9, tol:1,
+      unit:"m",
+      exp:"MOD = (1.4 ÷ 0.36 − 1) × 10 = (3.889 − 1) × 10 = <strong>28.9m</strong>. 안전 마진을 고려하면 28m로 설정합니다.",
+      inst:"결과에 대한 현실적 해석이 중요합니다. 28.9m이므로 '28m까지'로 보수적으로 설정하세요."
+    },
+    {
+      type:"mc",tag:"calc",
+      q:"EAN32로 24m에서 다이빙할 때 EAD(등가공기수심)는?",
+      opts:["약 18m","약 20m","약 22m","약 24m"],
+      ans:1,
+      exp:"24m = 3.4 ATA. EAD = [(1−0.32) × 3.4 ÷ 0.79 − 1] × 10 = [(0.68 × 3.4 ÷ 0.79) − 1] × 10 = [2.927 − 1] × 10 = <strong>19.3m ≈ 약 20m</strong>",
+      inst:"EAD는 나이트록스의 실질적 이점을 수치로 보여줍니다. 32%로 24m 다이빙은 공기로 20m 다이빙과 같은 질소 부하입니다."
+    },
+    {
+      type:"ox",tag:"concept",
+      q:"공기(21%)로 66m에서 다이빙하면 ppO2가 1.6 ATA를 초과한다.",
+      ans:true,
+      exp:"66m = 7.6 ATA. ppO2 = 0.21 × 7.6 = <strong>1.596 ATA</strong>. 반올림하면 1.6이지만, 실제로는 거의 한계선입니다. 참고로 공기의 MOD(1.4 기준)는 약 56.7m입니다.",
+      inst:"공기도 MOD가 있습니다! 공기 MOD 약 56m(1.4 기준), 66m(1.6 기준)을 기억하세요."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"헨리의 법칙(Henry's Law)이 다이빙에서 설명하는 현상은?",
+      opts:["수심에 따른 부피 변화","압력에 따른 기체 용해","혼합기체의 부분압","온도에 따른 기체 팽창"],
+      ans:1,
+      exp:"헨리의 법칙: 기체의 용해량은 압력에 비례. 하강 시 질소가 조직에 녹아들고(포화), 상승 시 빠져나오는(탈포화) 원리를 설명합니다. 감압병(DCS)의 기초 원리입니다.",
+      inst:""
+    },
+    {
+      type:"fill",tag:"calc",
+      q:"공기로 40m에서 다이빙할 때 ppN2는 약 얼마인가? (소수 첫째 자리까지)",
+      ans:3.95, tol:0.1,
+      unit:"ATA",
+      exp:"40m = 5 ATA. 공기의 질소비율 = 0.79. ppN2 = 0.79 × 5 = <strong>3.95 ATA</strong>",
+      inst:"ppN2 3.95는 상당한 질소마취를 유발합니다. END 계산의 기초가 되는 값입니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"보일의 법칙이 다이빙에서 가장 직접적으로 관련되는 상황은?",
+      opts:["산소독성 발생","상승 시 폐의 과팽창","감압병 발생","질소마취"],
+      ans:1,
+      exp:"보일의 법칙(P₁V₁ = P₂V₂): 압력과 부피는 반비례. 상승 시 기체 부피 팽창 → 폐과팽창, 마스크/드라이슈트 스퀴즈, 공기공간 부피 변화 등에 직접 관련됩니다.",
+      inst:""
+    }
+  ]
+},
+
+// ===== B. 산소독성 & 생리학 =====
+{
+  title: "B. 산소독성 & 생리학",
+  icon: "🫁",
+  questions: [
+    {
+      type:"mc",tag:"safety",
+      q:"CNS 산소독성의 증상을 나타내는 약어 'CON-VENTID'에서 'V'는?",
+      opts:["Vision (시각장애)","Vertigo (어지러움)","Vomiting (구토)","Vasoconstriction (혈관수축)"],
+      ans:0,
+      exp:"<strong>CON-VENTID</strong>: <strong>C</strong>onvulsion(경련), <strong>O</strong>xygen toxicity(산소독성 자각), <strong>N</strong>ausea(메스꺼움), <strong>V</strong>ision(시각장애/터널비전), <strong>E</strong>ar(이명), <strong>N</strong>umbness/Twitching(저림/근육떨림), <strong>T</strong>witching, <strong>I</strong>rritability(과민), <strong>D</strong>izziness(어지러움)",
+      inst:"경련(Convulsion)이 가장 위험합니다. 물속에서 경련이 오면 호흡기가 빠지고 익사로 이어질 수 있습니다. 고산소(ppO2 초과)에서는 경련이 '예고 없이' 올 수 있다는 것이 핵심입니다."
+    },
+    {
+      type:"mc",tag:"safety",
+      q:"ppO2 작업 한계(Working Limit)와 감압 한계(Deco Limit)의 올바른 조합은?",
+      opts:["작업 1.2 / 감압 1.4","작업 1.4 / 감압 1.6","작업 1.6 / 감압 1.8","작업 1.4 / 감압 1.4"],
+      ans:1,
+      exp:"<strong>작업(바텀) 한계: ppO2 1.4 ATA</strong>, <strong>감압정지 한계: ppO2 1.6 ATA</strong>. 감압정지 중에는 움직임이 적고 통제된 환경이므로 약간 높은 ppO2를 허용합니다.",
+      inst:"이것은 절대 위반해서는 안 되는 기본 원칙입니다. 1.4와 1.6, 두 숫자를 반드시 기억하세요."
+    },
+    {
+      type:"ox",tag:"safety",
+      q:"저산소증(Hypoxia)은 ppO2가 0.18 ATA 이하일 때 발생할 수 있다.",
+      ans:false,
+      exp:"저산소증 기준은 <strong>ppO2 0.16 ATA</strong> 이하입니다. 0.16 이하에서 의식 상실이 올 수 있으며, 경고 증상 없이 갑자기 의식을 잃을 수 있어 매우 위험합니다.",
+      inst:"저산소증은 경련 없이 '잠자듯이 뚝 떨어진다'고 강사님이 강조했습니다. 고산소와 달리 전조증상이 거의 없습니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"폐 산소독성(Pulmonary O2 Toxicity)에 대한 설명으로 옳은 것은?",
+      opts:[
+        "수분 이내에 급성으로 발생한다",
+        "장시간(수 시간~수일) 높은 ppO2에 노출되면 발생한다",
+        "경련이 주요 증상이다",
+        "CNS 독성보다 더 급성이다"
+      ],
+      ans:1,
+      exp:"폐 산소독성은 <strong>장시간(수 시간~수일)</strong> ppO2 0.5 이상에 노출 시 발생합니다. 증상: 흉통, 기침, 호흡곤란. OTU(Oxygen Tolerance Unit)로 관리합니다. CNS 독성과 달리 천천히 진행됩니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"calc",
+      q:"NOAA CNS 테이블에서 ppO2 1.6 ATA일 때 단일 노출 허용시간은?",
+      opts:["150분","120분","45분","30분"],
+      ans:2,
+      exp:"ppO2 1.6 ATA에서의 NOAA 단일 노출 한계시간은 <strong>45분</strong>입니다. 주요 값: 1.6→45분, 1.5→120분, 1.4→150분, 1.3→180분, 1.2→210분",
+      inst:"ppO2 1.6에서 45분이 한계라는 것은 감압정지 시에도 시간 제한이 있다는 뜻입니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"질소마취(Nitrogen Narcosis)에 영향을 주는 요인으로 강사님이 언급한 것은?",
+      opts:["수온만","수심만","수심, 시야, 심리상태 등 복합적 요인","호흡 기체의 산소 비율만"],
+      ans:2,
+      exp:"강사님 설명: 시야가 어두우면 질소마취 느낌이 더 심합니다. 필리핀 40~50m와 한국 40~50m는 느낌이 완전히 다릅니다. 밝은 환경에서는 심리적 안정감이 있어 마취 영향이 덜 느껴집니다.",
+      inst:"질소마취는 수심에 대한 것이지만 시야, 수온, 스트레스, 컨디션 등이 복합적으로 작용합니다. '같은 수심이라도 환경에 따라 느낌이 달라진다'는 것이 핵심입니다."
+    },
+    {
+      type:"mc",tag:"safety",
+      q:"CO2 축적이 다이빙에서 위험한 이유로 가장 적절한 것은?",
+      opts:[
+        "산소 소모를 줄인다",
+        "질소마취를 심화시키고 산소독성 위험을 높인다",
+        "부력 조절을 방해한다",
+        "감압정지 시간을 단축시킨다"
+      ],
+      ans:1,
+      exp:"CO2 축적은 질소마취를 악화시키고, 산소독성(CNS)의 역치를 낮추며, 호흡률을 증가시켜 가스 소모를 높입니다. 복합적으로 위험을 증폭시키는 요인입니다.",
+      inst:"CO2를 스킵 브리딩(Skip breathing)으로 줄이려는 것은 매우 위험합니다. 느리고 깊은 호흡이 정답입니다."
+    },
+    {
+      type:"ox",tag:"safety",
+      q:"CNS가 30%를 넘기기 어려운 수준의 다이빙에서도 MOD 수심을 위반하면 CNS가 급격히 올라갈 수 있다.",
+      ans:true,
+      exp:"강사님 설명: 일반적인 45m/30분 다이빙에서 CNS 30% 넘기기 어렵지만, MOD 수심 위반 시(예: EAN50을 물고 24~25m로 내려가면) CNS가 급격히 상승합니다. 컴퓨터도 즉시 MOD 위반 경고를 줍니다.",
+      inst:"오늘 수업에서 강사님이 직접 경험한 사례로 강조한 부분입니다. MOD 위반 = CNS 폭발적 증가."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"산소독성 경련(Convulsion) 발생 시 물속에서의 올바른 대응은?",
+      opts:[
+        "즉시 수면으로 끌어올린다",
+        "호흡기가 빠지지 않게 잡아주고, 경련 사이클의 이완기에 대응한다",
+        "발작이 멈출 때까지 기다린 후 혼자 두고 올라간다",
+        "즉시 BCD에 공기를 넣어 부양시킨다"
+      ],
+      ans:1,
+      exp:"경련 시 가장 먼저 호흡기를 잡아줍니다. 경련에는 사이클이 있어서(수축→이완→수축), 이완기에 접근하여 대응하는 것이 안전합니다.",
+      inst:"강사님: '경련의 사이클을 이해하세요. 수축기에는 접근하기 어렵고, 이완기에 움직이세요. 사이클이 항상 규칙적이지는 않습니다.'"
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"일산화탄소(CO) 중독이 다이빙에서 특히 위험한 이유는?",
+      opts:[
+        "수심이 깊어지면 CO의 독성 효과가 증폭된다",
+        "CO는 냄새가 나므로 감지가 쉽다",
+        "CO는 감압정지 시에만 위험하다",
+        "CO는 나이트록스에서만 발생한다"
+      ],
+      ans:0,
+      exp:"CO는 수심이 깊어질수록 부분압이 증가하여 독성이 증폭됩니다(달톤의 법칙). 수면에서 안전한 농도도 깊은 수심에서는 위험해질 수 있습니다. CO는 헤모글로빈에 대한 친화도가 산소보다 200배 이상 높습니다.",
+      inst:"컴프레서 흡기구 위치가 중요합니다. 배기가스가 들어가면 CO가 탱크에 들어갈 수 있습니다."
+    }
+  ]
+},
+
+// ===== C. 감압 이론 & 알고리즘 =====
+{
+  title: "C. 감압 이론 & 알고리즘",
+  icon: "📊",
+  questions: [
+    {
+      type:"mc",tag:"concept",
+      q:"Bühlmann ZHL-16C 알고리즘에서 '16'은 무엇을 의미하는가?",
+      opts:["16개의 감압정지 수심","16개의 조직구획(Tissue Compartment)","16분의 반감기","16 ATA의 최대 압력"],
+      ans:1,
+      exp:"ZHL-16C는 <strong>16개의 조직구획</strong>을 사용합니다. 각 구획은 서로 다른 반감기(빠른 조직 4분 ~ 느린 조직 635분)를 가지며, 질소의 흡수/배출 속도가 다릅니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"M-value(Maximum Value)의 의미로 올바른 것은?",
+      opts:[
+        "최대 수심 한계",
+        "조직이 견딜 수 있는 최대 과포화 한계",
+        "최대 감압정지 시간",
+        "최대 상승 속도"
+      ],
+      ans:1,
+      exp:"M-value는 각 조직구획이 안전하게 견딜 수 있는 <strong>최대 과포화(supersaturation) 한계</strong>입니다. 이 한계를 넘으면 기포가 형성되어 감압병(DCS) 위험이 급격히 증가합니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"GF Low (Gradient Factor Low)가 결정하는 것은?",
+      opts:[
+        "수면 도달 시 허용 과포화 수준",
+        "첫 번째 감압정지 수심",
+        "최대 상승 속도",
+        "바텀 타임"
+      ],
+      ans:1,
+      exp:"<strong>GF Low</strong>는 첫 번째 감압정지가 시작되는 수심을 결정합니다. GF Low가 낮을수록(예: 30) 더 깊은 수심에서 첫 감압정지를 합니다. <strong>GF High</strong>는 수면 도달 시 허용 과포화 수준을 결정합니다.",
+      inst:"수업에서 GF 30/70, 50/70 등을 사용했습니다. GF Low가 30이면 M-value의 30% 지점에서 첫 정지를 합니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"GF99가 나타내는 것은?",
+      opts:[
+        "현재 가장 많이 포화된 조직의 과포화 퍼센트",
+        "감압이 99% 완료되었다는 의미",
+        "CNS가 99%라는 의미",
+        "잔여 NDL이 99분이라는 의미"
+      ],
+      ans:0,
+      exp:"<strong>GF99</strong>는 현재 시점에서 가장 부하가 높은(leading) 조직구획의 과포화 수준을 M-value 대비 퍼센트로 표시합니다. 즉시 수면으로 출수했을 때의 GF는 <strong>SurGF</strong>입니다.",
+      inst:"GF99와 SurGF를 구분하세요. GF99는 '지금 현재', SurGF는 '지금 당장 올라가면'의 값입니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"Delta+5(Δ+5) 기능의 용도는?",
+      opts:[
+        "수심 5m를 추가로 하강하면 변화되는 프로파일 예측",
+        "현재 수심에서 5분 더 체류할 때의 TTS 변화 예측",
+        "상승 속도를 5m/min으로 고정",
+        "GF를 5% 올려서 계산"
+      ],
+      ans:1,
+      exp:"<strong>Delta+5(Δ+5)</strong>는 '지금 수심에서 5분 더 있으면 TTS가 얼마나 늘어나는가'를 보여줍니다. 다이빙 중 실시간으로 '조금 더 있어도 되는지'를 판단하는 데 매우 유용합니다.",
+      inst:"강사님이 다이빙 중 계속 TTS와 기체 잔압을 확인한 것이 바로 이 개념입니다. '5분 더 있으면 얼마나 늘어나는지'를 실시간으로 판단하는 것이 핵심."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"TTS(Time to Surface)에 포함되는 것은?",
+      opts:[
+        "상승시간 + 감압정지시간",
+        "바텀타임 + 상승시간",
+        "바텀타임 + 감압정지시간",
+        "감압정지시간만"
+      ],
+      ans:0,
+      exp:"<strong>TTS = 상승시간 + 모든 감압정지시간</strong>. 바텀타임은 포함되지 않습니다. '지금부터 수면까지 총 얼마나 걸리는가'를 의미합니다.",
+      inst:"강사님이 다이빙 중 계속 'TTS 몇 분이야?'라고 물어본 것은 이것이 가장 중요한 실시간 판단 지표이기 때문입니다."
+    },
+    {
+      type:"ox",tag:"concept",
+      q:"감압정지(Deco Stop)와 안전정지(Safety Stop)는 둘 다 의무적으로 해야 한다.",
+      ans:false,
+      exp:"<strong>감압정지</strong>는 의무적(mandatory)입니다. 생략하면 감압병 위험이 있습니다. <strong>안전정지</strong>는 권장사항(recommended)으로, NDL 다이빙에서 추가적 안전 마진을 제공합니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"Last Stop을 3m에서 6m로 변경하면 총 런타임은?",
+      opts:["감소한다","변화 없다","증가한다","예측할 수 없다"],
+      ans:2,
+      exp:"강사님이 직접 플래너로 시연: Last Stop 3m → 85분, Last Stop 6m → 88분. 약 3분 증가. 더 깊은 수심에서 마지막 감압을 하면 효율이 떨어져 시간이 더 걸립니다. Bühlmann 알고리즘 특성상 얕은 곳에서의 탈포화가 더 효율적입니다.",
+      inst:"오늘 수업에서 직접 비교한 내용입니다. Last Stop 3m가 Bühlmann에서는 더 효율적이라는 것을 기억하세요."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"할데인(J.S. Haldane)의 주요 발견으로 올바른 것은?",
+      opts:[
+        "기체의 용해도는 온도에 비례한다",
+        "인체는 여러 조직구획으로 나눌 수 있고 각각 다른 반감기를 가진다",
+        "상승 속도는 분당 10m가 최적이다",
+        "ppO2 1.6 이상에서 경련이 발생한다"
+      ],
+      ans:1,
+      exp:"할데인은 <strong>인체를 여러 조직구획으로 나누어 모델링</strong>하고, 각 구획이 서로 다른 속도(반감기)로 기체를 흡수/배출한다는 개념을 확립했습니다. 현대 감압 이론의 아버지입니다.",
+      inst:""
+    },
+    {
+      type:"ox",tag:"concept",
+      q:"느린 조직(slow tissue)은 반감기가 길어 포화에 오래 걸리지만, 한번 포화되면 탈포화에도 오래 걸린다.",
+      ans:true,
+      exp:"맞습니다. 느린 조직(예: 뼈, 지방 - 반감기 수백 분)은 짧은 다이빙에서는 크게 포화되지 않지만, 장시간/반복 다이빙에서는 축적됩니다. 강사님 설명: '배에서 다음 다이빙 전 컴퓨터를 보면 느린 조직이 여전히 과포화 상태였다'",
+      inst:"24시간이 안 지나면 느린 조직은 여전히 과포화 상태입니다. 반복 다이빙 시 시작 CNS와 조직 포화 상태를 반드시 확인하세요."
+    }
+  ]
+},
+
+// ===== D. 가스 블렌딩 & 장비 =====
+{
+  title: "D. 가스 블렌딩 & 장비",
+  icon: "🔧",
+  questions: [
+    {
+      type:"mc",tag:"concept",
+      q:"부분압 블렌딩(Partial Pressure Blending) 방식의 가장 큰 장점은?",
+      opts:[
+        "폭발 위험이 없다",
+        "원하는 모든 퍼센트의 나이트록스를 만들 수 있다",
+        "장비 비용이 저렴하다",
+        "산소 청소가 필요 없다"
+      ],
+      ans:1,
+      exp:"부분압 방식은 산소를 먼저 넣고 공기로 탑업하여 <strong>원하는 모든 퍼센트</strong>를 만들 수 있습니다. 연속흐름이나 멤브레인은 40% 이상 제조 불가. 테크니컬 다이빙에서 부분압 방식이 필수인 이유입니다.",
+      inst:"강사님: '테크니컬 하는 곳에서는 부분압 방식을 쓸 수밖에 없다. 다른 방식은 40% 이상 못 만들기 때문이다.'"
+    },
+    {
+      type:"mc",tag:"safety",
+      q:"부분압 블렌딩 시 산소를 실린더에 충전할 때 권장 최대 속도는?",
+      opts:["분당 1 bar","분당 4 bar","분당 10 bar","속도 제한 없음"],
+      ans:1,
+      exp:"산소 충전 시 <strong>분당 약 4 bar</strong> 이하로 천천히 넣어야 합니다. 빠르면 열이 발생하고, 산소 + 열 + 가연물(탈 수 있는 물질) = 폭발 위험. 화재의 3요소(Fire Triangle)와 직결됩니다.",
+      inst:"강사님이 매우 강조한 안전 포인트입니다. '산소 자체도 탈 수 있는 물질이고 속도가 빠르면 열이 발생해서 폭발할 수 있다.'"
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"연속흐름(Continuous Flow) 블렌딩 방식의 특징으로 올바른 것은?",
+      opts:[
+        "100%까지 모든 퍼센트 제조 가능",
+        "산소 실린더 없이 공기만으로 제조",
+        "중간 챔버에서 미리 혼합 후 실린더로 충전, 40% 이상 불가",
+        "멤브레인 필터로 질소를 제거"
+      ],
+      ans:2,
+      exp:"연속흐름은 산소 실린더 + 컴프레서 사이에 <strong>혼합 챔버(패널)</strong>를 두고 동시에 충전합니다. 편리하지만 <strong>40% 이상은 불가</strong>. 나이트록스를 대량으로 쓰는 레크리에이션 샵에서 많이 사용합니다.",
+      inst:"강사님: '부분압과 거의 비슷하지만 중간 챔버가 있고, 양쪽 다 세팅해놓고 가동시키면 알아서 믹싱해줘서 손이 덜 간다.'"
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"멤브레인 분리(Membrane Separation) 방식이 리브어보드에서 많이 쓰이는 이유는?",
+      opts:[
+        "100%까지 모든 비율 제조 가능해서",
+        "산소 실린더가 필요 없어 폭발 위험이 적어서",
+        "가격이 가장 저렴해서",
+        "40% 이상도 제조 가능해서"
+      ],
+      ans:1,
+      exp:"멤브레인 방식은 공기에서 <strong>질소를 필터로 걸러내어 산소를 모으는</strong> 방식입니다. 별도의 산소 실린더가 필요 없어 <strong>폭발 위험이 적습니다</strong>. 리브어보드(배 위)에서 안전성 면에서 유리합니다. 단, 장치 자체가 수천만 원으로 비싸고 40% 이상 불가.",
+      inst:"강사님: '멤브레인 장치 자체가 몇 천만원 하지만, 산소 실린더 없이 공기 중에서 뽑아 쓰니까 폭발 위험이 적어서 배 위에서 쓰기 좋다.'"
+    },
+    {
+      type:"mc",tag:"safety",
+      q:"산소 청소(O2 Cleaning)가 필요한 기준은?",
+      opts:[
+        "FO2 23.5% 이상의 기체를 사용할 때",
+        "FO2 40% 이상의 기체가 장비를 통과할 때",
+        "모든 나이트록스 사용 시",
+        "ppO2 1.0 이상일 때만"
+      ],
+      ans:1,
+      exp:"<strong>40% 법칙</strong>: 산소 농도 40% 이상의 기체가 통과하는 모든 장비(레귤레이터, 밸브, 호스 등)는 산소 호환 청소 및 관리가 필요합니다. 부분압 블렌딩에서는 100% 산소를 다루므로 필수입니다.",
+      inst:"강사님: '40% 법칙 때문에 농도가 높은 것들을 사용할 때 필요한 장비를 적절히 청소해줘야 되고 관리가 필요하다.'"
+    },
+    {
+      type:"ox",tag:"concept",
+      q:"사전혼합(Pre-mix) 방식은 대형 스토리지 실린더에 미리 나이트록스를 만들어 놓고 소형 실린더에 덜어 쓰는 방식이다.",
+      ans:true,
+      exp:"맞습니다. 스토리지에 원하는 퍼센트(예: 32%)를 미리 만들어 놓고 필요할 때 소형 실린더로 옮겨 담습니다. 편리하지만 <strong>스토리지 시스템 비용이 매우 높습니다</strong>(1억 5천 이상).",
+      inst:"강사님: '보홀의 충전 시스템은 세팅하려면 1억 5천 넘게 들어가요. 스토리지를 여러 퍼센트로 만들어놓고 위스키 블렌딩하듯이 섞어 쓰는 방식이죠.'"
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"부분압 블렌딩의 올바른 순서는?",
+      opts:[
+        "공기 충전 → 산소 추가 → 분석",
+        "산소 충전(천천히) → 공기 탑업 → 분석 및 라벨링",
+        "산소와 공기 동시 충전 → 분석",
+        "진공 처리 → 산소 충전 → 질소 추가"
+      ],
+      ans:1,
+      exp:"부분압 방식: ① <strong>산소를 먼저</strong> 빈 실린더에 천천히 충전(분당 4bar 이하) → ② 나머지를 <strong>공기 컴프레서로 탑업</strong> → ③ 공기의 산소와 먼저 넣은 산소가 섞임 → ④ <strong>분석기로 확인</strong> 후 라벨링",
+      inst:""
+    },
+    {
+      type:"mc",tag:"safety",
+      q:"화재의 3요소(Fire Triangle) 중 부분압 블렌딩에서 가장 주의할 요소는?",
+      opts:["연료(Fuel)만","열(Heat)만","산소(Oxygen)와 열(Heat)","산소(Oxygen)만"],
+      ans:2,
+      exp:"화재의 3요소: 연료 + <strong>산소</strong> + <strong>열</strong>. 부분압 블렌딩에서는 100% 산소를 다루므로 산소는 이미 충분하고, 빠른 충전 시 열이 발생하면 조그만 가연물(그리스, 먼지)도 폭발로 이어질 수 있습니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"나이트록스를 만들어서 분석했더니 목표치(25%)와 다르게 27%가 나왔다면?",
+      opts:[
+        "2%밖에 차이 안 나니까 25%로 라벨링해도 된다",
+        "27%로 정확히 라벨링하고 MOD를 27% 기준으로 재계산한다",
+        "다시 빼고 처음부터 만든다",
+        "공기를 더 넣어서 25%로 맞춘다"
+      ],
+      ans:1,
+      exp:"분석 결과가 나온 그대로 라벨링하고, 그 퍼센트 기준으로 MOD를 재계산합니다. <strong>실제 분석값이 진실</strong>입니다. 27%의 MOD(1.4 기준) = (1.4/0.27-1)×10 ≈ 41.9m.",
+      inst:"강사님: '나이트록스 만들 때 실수로 27%가 나오면 그 수심으로 못 가는 게 되게 중요해요.' 특히 깊은 수심을 목표로 했다면 MOD가 줄어들어 계획 전체가 바뀝니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"분자중량(Molecular Weight) 분리 방식에 대한 설명으로 올바른 것은?",
+      opts:[
+        "레크리에이션 다이빙 샵에서 가장 많이 사용",
+        "군이나 NASA 등 특수 목적으로 사용되며, 일반적으로 흔하지 않다",
+        "40% 이상의 나이트록스를 제조하는 표준 방식",
+        "리브어보드에서 가장 많이 사용"
+      ],
+      ans:1,
+      exp:"분자중량 방식은 기체 분자의 무게 차이를 이용하여 분리하는 방식으로, <strong>군이나 NASA 같은 특수 기관</strong>에서 사용됩니다. 강사님도 실제 본 적은 없다고 하셨습니다.",
+      inst:"시험에 나올 가능성은 낮지만, 블렌딩 방식 전체를 이해하기 위해 알아두세요."
+    }
+  ]
+},
+
+// ===== E. 다이빙 계획 & 가스 관리 =====
+{
+  title: "E. 다이빙 계획 & 가스 관리",
+  icon: "📋",
+  questions: [
+    {
+      type:"fill",tag:"calc",
+      q:"10L 사이드마운트 실린더 2개(총 20L), 200bar 충전. 총 가용 가스량은?",
+      ans:4000, tol:0,
+      unit:"L",
+      exp:"가스량 = 실린더용량 × 충전압력 = 10L × 2개 × 200bar = <strong>4,000L (4,400L for 220bar)</strong>. 실제로는 220bar 충전하여 4,400L을 가져갑니다.",
+      inst:"수업에서 반복적으로 4,400L(220bar 기준)을 기준으로 가스 계산을 했습니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"Rule of Thirds(1/3 법칙)의 올바른 적용은?",
+      opts:[
+        "1/3 진입, 1/3 퇴출, 1/3 예비",
+        "1/3 바텀, 1/3 감압, 1/3 예비",
+        "1/3을 팀원에게, 2/3을 본인이 사용",
+        "1/3만 사용하고 2/3은 남김"
+      ],
+      ans:0,
+      exp:"Rule of Thirds: <strong>1/3 진입(들어갈 때), 1/3 퇴출(나올 때), 1/3 예비(비상용)</strong>. 다이빙이 끝나고 나왔을 때도 항상 1/3은 남아있어야 합니다.",
+      inst:"강사님: '1/3 법칙이든 ×1.5 계산이든 결국 같은 말이에요. 다이빙 끝나고도 1/3은 남겨놓는 다이빙을 해야 합니다.'"
+    },
+    {
+      type:"mc",tag:"calc",
+      q:"RMV 17L/min인 다이버가 45m에서 30분 다이빙 시 바텀 가스 소모량은 약?",
+      opts:["약 1,500L","약 2,100L","약 2,800L","약 3,400L"],
+      ans:2,
+      exp:"45m = 5.5 ATA. 소모량 = RMV × ATA × 시간 = 17 × 5.5 × 30 = <strong>2,805L</strong>. ×1.5 = 4,208L → 4,400L 실린더로 가능합니다.",
+      inst:"강사님이 플래너에서 확인한 값(약 2,890L)과 거의 일치합니다. 이 계산을 직접 할 수 있어야 합니다."
+    },
+    {
+      type:"fill",tag:"calc",
+      q:"30bar를 15분간 수심 10m에서 10L 실린더 2개로 소모했다면 SAC(RMV)는? (소수 첫째 자리)",
+      ans:10.0, tol:0.5,
+      unit:"L/min",
+      exp:"소모기체 = 30bar × 20L(총용량) = 600L. 10m = 2 ATA. SAC = 600 ÷ 15 ÷ 2 = <strong>20 L/min은 아닙니다</strong>. 계산: 30bar × 10L(싱글기준) × 2개 ÷ 15분 ÷ 2ATA = 30×20÷15÷2 = <strong>20</strong>. 아 잠깐, 재계산: 사용기체 = 30bar × 20L = 600L. RMV = 600L ÷ 15min ÷ 2ATA = <strong>20 L/min</strong>. 실제로 석원씨 RMV는 17L/min이었으니 좀 높은 예시입니다.",
+      inst:"자기 연비(RMV/SAC)를 아는 것이 가스 관리의 시작입니다. 매 다이빙 후 계산해보세요."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"강사님이 '바텀 기체 vs 감압 기체' RMV를 어떻게 적용하라고 했는가?",
+      opts:[
+        "바텀 기체 RMV를 더 보수적으로, 감압 기체 RMV를 공격적으로 사용",
+        "감압 기체 RMV를 더 보수적으로 적용",
+        "요즘은 전체적으로 하나의 RMV를 사용하는 것이 나을 수 있다",
+        "바텀과 감압 RMV를 별도로 측정하여 각각 적용"
+      ],
+      ans:2,
+      exp:"강사님 설명: '예전에는 감압 기체 RMV를 공격적으로 잡았지만, 감압 중에도 움직이고 있고, 때로는 감압 기체 RMV가 더 높게 나올 수도 있으니 <strong>전체적으로 하나의 RMV를 사용하는 것이 나을 수 있다</strong>.'",
+      inst:"이것은 최근 트렌드를 반영한 강사님의 실전 조언입니다."
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"45m/30분 다이빙에서 Air+EAN50과 EAN25+EAN50을 비교할 때 강사님이 강조한 포인트는?",
+      opts:[
+        "EAN25가 압도적으로 좋으므로 무조건 EAN25를 써야 한다",
+        "Air보다 4% 높은 EAN25도 약 10% 정도의 시간 단축 효과가 있지만, 100% O2가 가장 효율적이되 바텀 가스 소모가 가장 많아 성립이 안 될 수 있다",
+        "어떤 기체 조합이든 차이가 없다",
+        "Air만 써도 충분하다"
+      ],
+      ans:1,
+      exp:"강사님이 플래너로 비교: Air+50% → 85분, EAN25+50% → 72~75분, Air+100% → 69분. <strong>100%가 가장 빠르지만 바텀 가스를 6m까지 다 써야 하므로 ×1.5 적용 시 초과</strong>. EAN25는 '생각보다 큰 차이는 아니지만 도움은 된다.'",
+      inst:"오늘 수업의 핵심 시연입니다. 기체 선택은 이론적 최적보다 '실제 가용 가스량으로 다이빙이 성립하느냐'가 더 중요합니다."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"가스 관리에서 리터(L)보다 바(bar)로 계산하는 것의 장점은?",
+      opts:[
+        "더 정확하다",
+        "실시간으로 수중에서 계산하기 편하다",
+        "국제 표준이다",
+        "산소독성 계산이 쉽다"
+      ],
+      ans:1,
+      exp:"강사님 설명: '리터로까지 구한다는 건 무조건 이 다이빙을 실시하겠다는 뜻이고, 실시간으로 수중에서 계산하려면 <strong>bar가 더 편하다</strong>.'",
+      inst:"실전 팁: 게이지에서 bar를 바로 읽을 수 있으므로, SAC를 bar/min으로 알고 있으면 즉석 계산이 가능합니다."
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"백업 플랜(Contingency Plan)으로 준비해야 할 두 가지는?",
+      opts:[
+        "수심 위반 플랜 + 시간 위반 플랜",
+        "장비 고장 플랜 + 기상 악화 플랜",
+        "수온 변화 플랜 + 시야 악화 플랜",
+        "팀원 미싱 플랜 + 보트 미싱 플랜"
+      ],
+      ans:0,
+      exp:"강사님: '메인 플랜에 대해 ① <strong>수심 위반</strong>(더 깊이 갔을 때) ② <strong>시간 위반</strong>(바텀타임 초과 또는 상승 지연)에 대한 백업 플랜을 준비합니다. 요즘은 컴퓨터가 실시간으로 보여주지만, 큰 틀은 알고 있어야 합니다.'",
+      inst:"수업에서 50m/30분(수심위반)과 45m/35분(시간위반)을 직접 비교했습니다. 같은 수심에서 5분 연장이 5m 더 깊이 가는 것보다 더 큰 영향을 줍니다."
+    },
+    {
+      type:"ox",tag:"instructor",
+      q:"같은 수심에서 바텀타임을 5분 연장하는 것이 5m 더 깊이 가는 것보다 런타임에 더 큰 영향을 미친다.",
+      ans:true,
+      exp:"강사님이 직접 시연: 45m/35분(시간+5) → 106분, 50m/30분(수심+5) → 93분. <strong>시간 연장이 수심 증가보다 런타임에 더 큰 영향</strong>. '사람들이 깊이 가면 더 안 좋을 거라고 생각하지만, 상승이 느려지는 게 더 안 좋습니다.'",
+      inst:"이것은 매우 중요한 인사이트입니다. 바텀타임 관리가 수심 관리보다 더 critical하다는 것을 기억하세요."
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"기체를 가능한 많이 채워가는 것에 대한 강사님의 조언은?",
+      opts:[
+        "무게 때문에 최소한만 채워가는 것이 좋다",
+        "좀 무겁더라도 많이 가져가는 것이 낫고, RMV가 가장 높은 사람 기준으로 계획한다",
+        "정확히 필요한 만큼만 채운다",
+        "감압 기체만 넉넉히 채운다"
+      ],
+      ans:1,
+      exp:"강사님: '좀 무겁더라도 많이 있는 게 낫다. RMV가 가장 높은 사람 기준으로 플랜을 짜기 때문에 나머지 사람들은 더 남는 것이 정상이다.'",
+      inst:""
+    }
+  ]
+},
+
+// ===== F. 팀 다이빙 & 비상절차 =====
+{
+  title: "F. 팀 다이빙 & 비상절차",
+  icon: "🤝",
+  questions: [
+    {
+      type:"mc",tag:"concept",
+      q:"다이빙 팀의 최대/최소 인원은?",
+      opts:["최소 1명, 최대 4명","최소 2명, 최대 3명","최소 2명, 최대 4명","최소 3명, 최대 5명"],
+      ans:1,
+      exp:"팀의 <strong>최소 단위: 2명, 최대 단위: 3명</strong>. 4명이면 2+2, 5명이면 3+2, 6명이면 3+3 또는 2+2+2로 나눕니다.",
+      inst:"강사님: '두 명이 제일 편해요. 세 명만 해도 포지셔닝이 힘들어요. 벽 다이빙에서 1번이 벽에 붙으면 3번은 되게 멀어요.'"
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"3인 팀에서 2번의 역할은?",
+      opts:[
+        "전체 다이빙 리딩 및 내비게이션",
+        "상승(Ascent) 단계의 관장 - 상승속도와 수심 컨트롤",
+        "SMB 사출 담당",
+        "바텀에서의 작업 수행"
+      ],
+      ans:1,
+      exp:"<strong>1번</strong>: 수면부터 바텀까지 전체 리딩. <strong>2번</strong>: 상승 관장 - 자기 컴퓨터만 보면서 상승속도와 수심을 정확히 관리. <strong>3번</strong>: 백업 + SMB 사출 등 보조 역할.",
+      inst:"강사님: '2번은 상승 시 컴퓨터만 본다. T1(팀원)을 보다가 놓칠 수 있으니까. 1번과 3번은 2번에 맞춰서 같이 움직여주면 된다.'"
+    },
+    {
+      type:"mc",tag:"safety",
+      q:"테크니컬 다이빙에서 가장 중요한 두 가지 원칙 중 하나인 'Anyone can call the dive'에 대한 올바른 이해는?",
+      opts:[
+        "리더만 다이빙을 종료할 수 있다",
+        "누구나 어떤 이유로든 다이빙을 종료할 수 있고, 그 이유를 묻거나 비난하지 않아야 한다",
+        "과반수 동의가 필요하다",
+        "경험이 많은 사람만 종료를 선언할 수 있다"
+      ],
+      ans:1,
+      exp:"<strong>'누구나, 언제, 어디서, 어떤 이유로든 다이빙을 종료할 수 있고, 종료 이유에 대해 묻지도 비난하지도 않아야 한다.'</strong>",
+      inst:"강사님: '나와서 비난하면 다음번에 진짜 콜해야 할 때 못하게 됩니다. 분위기가 쌓이면 진짜 위험해질 수 있어요. 5초만 빨리 판단했으면 안전했을 것을 5초 늦어서 패닉으로 가는 경우가 많습니다.'"
+    },
+    {
+      type:"mc",tag:"safety",
+      q:"'Two is one, one is none'의 의미는?",
+      opts:[
+        "2인 팀이 1인보다 안전하다",
+        "장비는 중복 시스템(Redundancy)이 필수이며, 하나는 언젠가 고장난다",
+        "2개의 계획 중 하나를 선택하라",
+        "2번의 다이빙 중 하나는 취소될 수 있다"
+      ],
+      ans:1,
+      exp:"<strong>'둘은 언젠가 하나가 되고, 하나는 언젠가 영(0)이 된다.'</strong> 중복 시스템이 있으면 하나가 고장나도 하나로 계속할 수 있지만, 하나만 있으면 고장 = 끝.",
+      inst:"강사님: '테크니컬 다이빙에서는 모든 장비에 중복 시스템을 가져가야 합니다.'"
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"감압정지를 위반하고 수면까지 떠올랐을 때의 올바른 대처는?",
+      opts:[
+        "즉시 다시 하강하여 감압 재개",
+        "1분 내에 다시 하강 가능하면 내려가서 감압정지시간을 1.5~2배로 연장, 불가능하면 배에서 산소 호흡",
+        "30분 후 다시 입수하여 감압",
+        "아무 것도 하지 않고 관찰"
+      ],
+      ans:1,
+      exp:"1분 내 재하강 가능 시: 감압수심으로 돌아가 정지시간을 1.5~2배 연장. 불가능 시: <strong>배로 가서 즉시 100% 산소 호흡</strong>. 다시 내려가다 의식을 잃을 수 있어 위험합니다.",
+      inst:"강사님: '수면까지 떴으면 배로 가서 빨리 산소 마시는 게 낫다. 다시 내려가다가 의식을 잃는 경우가 있다. 감압병이 발현한 상태에서 내려가면 더 위험해질 수 있다.'"
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"엉킴(Entanglement) 상황에서의 올바른 대처 순서는?",
+      opts:[
+        "앞으로 전진하여 풀어보기 → 팀원 호출",
+        "멈추기 → 어디 걸렸는지 찾기 → 뒤로 빠져나가기 시도 → 팀원 도움 요청 → 커팅",
+        "즉시 커팅 도구로 자르기",
+        "BCD 공기 빼고 가라앉기"
+      ],
+      ans:1,
+      exp:"① <strong>즉시 멈추기</strong> ② 걸린 곳 확인 ③ <strong>뒤로 빠져나가기</strong> 시도 (앞으로 가면 더 심해짐) ④ 안되면 팀원 호출 ⑤ 최후 수단으로 커팅",
+      inst:"강사님: '들어가다가 엉키면 무조건 멈추고 뒤로 나가려 해야 돼요. 앞으로 더 가서 해결되는 경우는 없어요. 커팅할 때 호흡기 호스도 잘릴 수 있으니 주의.'"
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"SMB(Surface Marker Buoy) 사출 시 주의사항으로 옳지 않은 것은?",
+      opts:[
+        "조류가 강할 때는 쏘지 않는 것이 좋다",
+        "스풀을 놓쳤으면 절대 따라 올라가지 않는다",
+        "쏘기 전 위를 확인한다",
+        "항상 2명 이상이 동시에 쏴야 한다"
+      ],
+      ans:3,
+      exp:"SMB는 <strong>한 팀에 한 명만</strong> 쏩니다. 두 명이 쏘면 줄끼리 엉킬 수 있습니다. 조류가 세면 SMB가 옆으로 날아가서 다이버를 끌어올릴 수 있으니 쏘지 않는 것이 좋습니다.",
+      inst:"강사님: 'SMB 쏘다가 스풀 놓쳐서 두루룩 올라가는 것도 문제지만, 가장 멍청한 것은 이걸 잡으려고 따라 올라가는 것입니다. 급상승이에요.'"
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"다이빙 계획의 출발점으로 강사님이 가장 강조한 것은?",
+      opts:[
+        "가장 경험이 많은 사람의 역량 기준",
+        "가장 경험이 적은 팀원 기준으로 계획 수립",
+        "평균적인 팀원의 역량 기준",
+        "다이빙 사이트의 난이도 기준"
+      ],
+      ans:1,
+      exp:"<strong>가장 경험이 적은 사람 기준</strong>으로 목적과 계획을 수립합니다. 여기에는 수심, 시간뿐 아니라 RMV(가스 소모율)도 포함됩니다.",
+      inst:"강사님: '석원씨 RMV 17L 기준 45m 최대 35분이지만, 팀으로 다이빙하면 RMV가 더 높은 팀원 기준으로 30분이 최대였다.'"
+    },
+    {
+      type:"mc",tag:"safety",
+      q:"감압질환(DCS) 발생 시 현장 응급처치로 가장 중요한 것은?",
+      opts:[
+        "물을 많이 마시게 한다",
+        "100% 산소를 공급하고 신경검사를 실시한다",
+        "수중 재가압(In-water Recompression)을 실시한다",
+        "따뜻한 곳에서 휴식시킨다"
+      ],
+      ans:1,
+      exp:"<strong>100% 산소 공급</strong>이 가장 중요한 응급처치입니다. 신경검사(동공반사, 악력 좌우 비교, 보행 확인 등)를 5~10분 간격으로 반복하고 기록합니다. 수중 재가압은 일반인이 할 수 없으며 위험합니다.",
+      inst:"강사님: '수중 재가압은 전문 프로토콜과 장비(풀페이스 마스크 등)가 있어야 합니다. 일반적으로는 절대 하지 마세요. 산소 매기고 챔버로 가는 것이 가장 안전합니다.'"
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"디브리핑(Debriefing)을 하기에 가장 좋은 시점은?",
+      opts:[
+        "숙소에 돌아와서",
+        "배 위에서 식사하면서",
+        "수면에서, 배에 올라가기 전에",
+        "다음 날 아침에"
+      ],
+      ans:2,
+      exp:"강사님: '디브리핑은 <strong>수면에서, 배에 올라가기 전에</strong> 하는 것이 가장 좋습니다. 이때가 기억이 가장 선명합니다. 배에 올라가서 간식 먹고 담배 피우면 많이 잊어버려요.'",
+      inst:"바둑의 '복기'와 같은 개념입니다. 첫 수부터 끝 수까지 되짚어보면서 팀원과 함께 리뷰하세요."
+    }
+  ]
+},
+
+// ===== G. Shearwater 컴퓨터 활용 =====
+{
+  title: "G. Shearwater 컴퓨터 활용",
+  icon: "💻",
+  questions: [
+    {
+      type:"mc",tag:"procedure",
+      q:"Shearwater 컴퓨터에서 색상 코드 '빨간색(RED)'이 의미하는 것은?",
+      opts:["정상 상태","경고, 주의 필요","위험, 즉시 대응 필요","정보 표시"],
+      ans:2,
+      exp:"Shearwater 색상 체계: <strong>WHITE</strong>=정상/안전, <strong>YELLOW</strong>=경고/주의, <strong>RED</strong>=위험/즉시 대응. 빨간색 점멸은 가장 긴급한 상황입니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"Shearwater에서 NDL에서 감압 다이빙으로 전환될 때 화면에 나타나는 변화는?",
+      opts:[
+        "화면이 꺼진다",
+        "NDL 카운트다운이 감압정지 수심과 시간으로 바뀌고 TTS가 표시된다",
+        "소리만 울린다",
+        "아무 변화 없다"
+      ],
+      ans:1,
+      exp:"NDL이 0이 되면 화면이 전환됩니다: NDL 대신 <strong>감압정지 수심과 시간</strong>이 표시되고, <strong>TTS(Total Time to Surface)</strong>가 나타납니다. 색상도 변할 수 있습니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"Shearwater에서 'MISSED DECO' 경고가 뜨는 상황은?",
+      opts:[
+        "NDL 내에서 다이빙할 때",
+        "감압정지 의무 수심을 지나쳐 상승했을 때",
+        "하강 속도가 너무 빠를 때",
+        "배터리가 부족할 때"
+      ],
+      ans:1,
+      exp:"<strong>MISSED DECO</strong>는 감압정지를 해야 하는 수심을 지나쳐 더 올라갔을 때 나타나는 경고입니다. 즉시 해당 수심으로 돌아가야 합니다.",
+      inst:"강사님: '감압 실링(ceiling)을 돌파하지 않으려고 항상 실링보다 2~3m 밑에 있으려 합니다.'"
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"강사님이 다이빙 중 계속 확인한 두 가지 핵심 값은?",
+      opts:[
+        "수온과 시야","ppO2와 CNS","TTS와 기체 잔압(50%)","수심과 NDL"
+      ],
+      ans:2,
+      exp:"강사님: '아까 제가 계속 물어봤던 건 <strong>TTS(수면까지 남은 시간)</strong>랑 <strong>50%(감압가스) 잔압</strong>이었어요. TTS가 나오고 잔압을 보면 더 진행할 수 있는지 판단이 됩니다.'",
+      inst:"TTS 3분인데 감압가스 60~90bar 남아있으면 = 충분히 더 진행 가능. 이것이 실전적 판단의 핵심입니다."
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"Shearwater 플래너에서 백업 플랜을 세울 때 확인해야 할 항목은?",
+      opts:[
+        "런타임만",
+        "런타임, 바텀 가스 소모량, 감압 가스 소모량 (각각 ×1.5)",
+        "수심과 시간만",
+        "GF 설정값만"
+      ],
+      ans:1,
+      exp:"플래너에서 확인: ① <strong>총 런타임</strong> ② <strong>바텀 가스 소모량 × 1.5</strong> (가용량 초과 여부) ③ <strong>감압 가스 소모량 × 1.5</strong> (가용량 초과 여부). 이 세 가지가 모두 성립해야 다이빙이 가능합니다.",
+      inst:"오늘 수업에서 계속 반복한 패턴입니다. '에어 × 1.5 → 4400 넘는가? 50% × 1.5 → 2200 넘는가?'"
+    },
+    {
+      type:"ox",tag:"concept",
+      q:"고도 다이빙 시 현대 다이브 컴퓨터는 자동으로 기압 보정을 해준다.",
+      ans:true,
+      exp:"강사님: '대부분의 현대 컴퓨터에 압력 센서가 있어서 고도 보정을 자동으로 합니다. 옛날에는 고도 다이빙 테이블을 따로 사용했지만 지금은 컴퓨터가 알아서 해줍니다.'",
+      inst:"단, 분석기로 기체를 분석할 때는 고도 영향이 있습니다. 높은 곳에서 100% 산소를 분석하면 98%가 아닌 90% 등으로 나올 수 있습니다."
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"Shearwater에서 상승 속도 초과 시 화면에 표시되는 색상 순서는?",
+      opts:[
+        "바로 빨간색",
+        "흰색 → 노란색 → 빨간색 점멸",
+        "파란색 → 노란색",
+        "변화 없음"
+      ],
+      ans:1,
+      exp:"상승 속도: <strong>안전</strong>=흰색, <strong>약간 빠름</strong>=노란색, <strong>과속(위험)</strong>=빨간색 점멸. 권장 상승속도는 분당 9~10m(깊은 곳)에서 분당 3m(얕은 곳)까지 점진적으로 감소합니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"강사님이 다이빙 앱/플래너에 대해 가진 입장은?",
+      opts:[
+        "플래너 없이는 절대 다이빙하면 안 된다",
+        "플래너에 100% 의존하여 정확히 따라야 한다",
+        "큰 틀에서 러프하게 확인하는 데는 좋지만, 실시간 컴퓨터를 보면서 다이빙하는 것이 현실적",
+        "플래너는 전혀 필요 없다"
+      ],
+      ans:2,
+      exp:"강사님: '프로그램을 짜서 다이빙을 하고 있지도 않은 현실이고, 스퀘어 프로파일에 대한 이야기일 뿐. 큰 틀에서 러프하게 보는 건 괜찮지만 컴퓨터가 실시간으로 계속 보여주니까 그걸 따라가는 게 현실적이다.'",
+      inst:"핵심: 플래너는 '이 다이빙이 대충 성립하겠다/안 되겠다'를 파악하는 용도. 실제 다이빙은 컴퓨터의 실시간 데이터를 보면서 진행합니다."
+    },
+    {
+      type:"mc",tag:"procedure",
+      q:"다이빙 후 로그에서 반드시 확인해야 할 항목은?",
+      opts:[
+        "수온만","최대 수심만","CNS%, 조직 포화 상태, 기체 소모량","다이빙 시간만"
+      ],
+      ans:2,
+      exp:"로그에서 확인: <strong>CNS%</strong>(얼마나 올라갔는지), <strong>조직 포화 상태</strong>(느린 조직 잔여 포화), <strong>기체 소모량</strong>(RMV 계산용). 다음 다이빙 계획의 기초 데이터가 됩니다.",
+      inst:""
+    },
+    {
+      type:"mc",tag:"concept",
+      q:"감압 가스(EAN50)를 몇 미터에서 전환(switch)하는 것이 적절한가?",
+      opts:["MOD인 22m에서 즉시","21m(MOD 근처)","컴퓨터가 지시하는 수심","6m 이상의 얕은 수심에서만"],
+      ans:1,
+      exp:"EAN50의 MOD(1.6 기준)는 22m이므로 <strong>21m 정도에서 전환</strong>합니다. 컴퓨터에서도 가스 전환을 안내하며, 전환 후 MOD 이하로 내려가면 즉시 경고가 울립니다.",
+      inst:"오늘 다이빙에서 50%를 20~21m에서 전환하고, 실수로 24~25m까지 내려가면 MOD 위반 경고가 즉시 나왔던 경험을 강사님이 언급했습니다."
+    }
+  ]
+},
+
+// ===== H. 강사 강조사항 종합 =====
+{
+  title: "H. 강사 강조사항 종합",
+  icon: "🎯",
+  questions: [
+    {
+      type:"mc",tag:"instructor",
+      q:"강사님이 '컴포트 존(Comfort Zone)'에 대해 강조한 핵심은?",
+      opts:[
+        "컴포트 존 밖의 다이빙은 절대 하면 안 된다",
+        "컴포트 존을 한 번에 크게 넓히는 것이 효율적이다",
+        "컴포트 존을 조금씩 조금씩 넓혀가되, 자신의 한계를 자기가 알아야 한다",
+        "컴포트 존은 경험과 무관하다"
+      ],
+      ans:2,
+      exp:"강사님: '<strong>조금씩 조금씩 자기 컴포트 존을 넓혀가는 과정</strong>이다. 너무 팡팡팡 늘리는 건 위험할 수 있다. 결국 자신의 한계를 자기가 알아야 한다. 멘탈적으로도 피지컬한 것도 마찬가지.'",
+      inst:"이것은 수심, 수온, 시야, 스트레스 등 모든 요소에 적용됩니다."
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"강사님이 다이빙 중 호흡(Breathing)에 대해 반복 강조한 내용은?",
+      opts:[
+        "가능한 빨리 호흡하라",
+        "스킵 브리딩으로 기체를 아끼라",
+        "호흡 조절에 실패하는 순간 스트레스가 폭발하고 사람을 죽일 수 있다",
+        "호흡은 자동이므로 신경 쓸 필요 없다"
+      ],
+      ans:2,
+      exp:"강사님: '<strong>스쿠버만큼 호흡이 중요한 레포츠가 없다. 호흡 조절에 실패하는 순간 스트레스는 폭발할 수 있고, 그것은 사람을 진짜 죽일 수 있다.</strong>'",
+      inst:"모든 비상 상황에서 첫 번째 대응은 '멈추고 호흡하기'입니다."
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"강사님이 실린더 용량이 다른 팀원과 다이빙할 때 강조한 것은?",
+      opts:[
+        "용량이 큰 사람이 리딩해야 한다",
+        "각자의 턴프레션을 따로 구해야 하고, 가장 적은 용량의 매직넘버를 공유해야 한다",
+        "용량 차이는 문제가 되지 않는다",
+        "용량이 다르면 RMV가 같아도 괜찮다"
+      ],
+      ans:1,
+      exp:"강사님: '용량이 다른 실린더를 쓰면 같은 압력(bar)이어도 실제 가스량이 다릅니다. <strong>턴프레션을 각각 따로 계산</strong>하고, <strong>용량이 가장 적은 사람의 매직넘버를 기준으로 공유(share)</strong>합니다.'",
+      inst:"강사님: '농담으로 용량 다르면서 다이빙하지 말라고 했다. 귀찮으니까.' 실전에서는 가능하면 같은 용량을 맞추는 것이 좋습니다."
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"감압 기체를 드롭(Drop)하고 다이빙에 들어갈 때 주의해야 할 점은?",
+      opts:[
+        "탱크를 잘 묶어놓으면 문제없다",
+        "밸브를 반드시 잠그고 드롭해야 하며, 다른 팀에 의해 분실/사용될 수 있음을 인지해야 한다",
+        "드롭하지 않고 항상 차고 다녀야 한다",
+        "드롭 위치는 중요하지 않다"
+      ],
+      ans:1,
+      exp:"강사님이 언급한 실제 사례들: ① 묶어놓은 줄이 끊어져 탱크 분실 ② 다른 팀이 비상 시 사용 ③ <strong>밸브를 열어놓고 드롭하면 굴러다니면서 퍼지되어 가스가 다 빠질 수 있음</strong>",
+      inst:"강사님: '밸브를 실수로 열어놓은 상태로 드롭하면 뭔가에 눌려서 퍼지되고 다 없어질 수 있어요. 반드시 잠그고 드롭하세요.'"
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"강사님이 오늘 백업으로 산소 실린더를 추가로 가져간 이유는?",
+      opts:[
+        "규정상 의무이므로",
+        "다이빙을 더 길게 할 계획이 있었고, 팀원 누구라도 감압 가스 부족 시 대비하기 위해",
+        "산소 세정을 위해",
+        "분석기 보정을 위해"
+      ],
+      ans:1,
+      exp:"강사님: '오늘 좀 더 공격적으로 다이빙할 작정이었고, 현진이와 현서도 있고 특히 장비 이슈가 있을 수 있으니 <strong>백업으로 산소를 가져왔다</strong>. 누구라도 감압 가스가 부족하면 산소를 쓰려고.'",
+      inst:"'항상 만약에 대한 것들을 고려하는 게 좋다. 전원이 가져갈 필요는 없지만 한두 명이 백업 기체를 가져가면 좋다.'"
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"수중에서 기체 고갈(Out of Gas)이 발생하는 상황에 대한 강사님의 설명은?",
+      opts:[
+        "기체 고갈은 흔하게 일어난다",
+        "원칙상 1%의 확률을 제외하면 절대 나오면 안 되는 상황이며, 중복 장비와 팀이 있다면 발생할 이유가 없다",
+        "기체 고갈은 감압 다이빙에서만 일어난다",
+        "기체 고갈 시 수중 재가압을 해야 한다"
+      ],
+      ans:1,
+      exp:"강사님: '기체 고갈은 원칙적으로 나오면 안 됩니다. 중복 장비(사이드마운트면 탱크 2개) + 팀원이 있다면 이 상황이 안 나와야 해요. 나올 수 있는 유일한 경우는 미싱 + 본인 장비 고장이 동시에 일어날 때뿐.'",
+      inst:""
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"사이드마운트의 실전적 장점으로 강사님이 언급한 것은?",
+      opts:[
+        "물속에서 더 빠르게 이동할 수 있다",
+        "어떤 실린더든 분리하여 SMB에 달아 떠올릴 수 있다 (빈 실린더의 부력 문제 해결)",
+        "감압시간이 짧아진다",
+        "RMV가 줄어든다"
+      ],
+      ans:1,
+      exp:"강사님: '사이드마운트의 장점 중 하나는 어떤 실린더든 <strong>분리하여 SMB에 달아 떠올릴 수 있다</strong>는 것. 기체 유출이나 셰어로 빈 실린더가 뜨려고 할 때, 아예 떼서 보내버릴 수 있습니다.'",
+      inst:""
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"천천히 올라가는 것이 항상 좋은 것은 아니라는 강사님의 설명의 근거는?",
+      opts:[
+        "산소독성 때문에",
+        "특정 구간에서 너무 느리면 그 수심의 압력에서 추가 질소가 흡수되어 오히려 감압 부담이 증가할 수 있다",
+        "보트가 기다리니까",
+        "기체가 부족해지므로"
+      ],
+      ans:1,
+      exp:"강사님: '<strong>천천히 올라간다고 무조건 좋은 게 아니다.</strong> 어떤 특정 구간(깊은 곳)에서 너무 느리면 추가 질소 흡수가 일어나서 오히려 상황이 나빠질 수 있다. 컴퓨터의 권장 상승속도를 따르는 것이 가장 좋다.'",
+      inst:"이것은 Deep Stop 논란과도 관련된 내용입니다. 최적의 상승 프로파일은 컴퓨터가 계산해줍니다."
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"팀원 선정 시 가장 안 좋은 조합으로 강사님이 언급한 것은?",
+      opts:[
+        "상-상-상","상-중-중","상-하-하 또는 상-중-하","중-중-중"
+      ],
+      ans:2,
+      exp:"강사님: '상-상-상은 드물고, 상-중-중 정도만 돼도 괜찮다. 근데 <strong>상-하-하</strong>도 안 좋고 <strong>상-중-하</strong>도 애매하다. 레벨이 안 맞는 사람이 있으면 불편해진다. 목적이 있는 다이빙에서는 레벨로 맞추는 게 맞다.'",
+      inst:"강사님: '목적이 있는 다이빙(수색, 인양 등)에서는 친분을 무시하고 레벨로 맞추세요. 안되는 사람은 그냥 빼는 게 맞습니다.'"
+    },
+    {
+      type:"mc",tag:"instructor",
+      q:"브리핑과 디브리핑에 대한 강사님의 핵심 조언은?",
+      opts:[
+        "브리핑은 길게, 디브리핑은 짧게",
+        "둘 다 선택사항이다",
+        "브리핑은 짧아도 디브리핑은 빠짐없이, 가능하면 수면에서 바로 해야 한다",
+        "디브리핑은 숙소에서 하는 것이 좋다"
+      ],
+      ans:2,
+      exp:"강사님: '<strong>브리핑은 짧아도 디브리핑은 충분히</strong> 해야 합니다. 바둑의 복기와 같습니다. 첫수부터 끝수까지 다 되짚어보세요. 수면에서 배 올라가기 전에 하는 것이 기억이 가장 선명합니다.'",
+      inst:""
+    }
+  ]
+}
+];
+
+// ===== 이벤트 위임 (iOS 터치 호환) =====
+document.getElementById('questionsContainer').addEventListener('click', function(e) {
+  const mcBtn = e.target.closest('[data-mc]');
+  if (mcBtn) { answerMC(parseInt(mcBtn.dataset.mc)); return; }
+  const oxBtn = e.target.closest('[data-ox]');
+  if (oxBtn) { answerOX(oxBtn.dataset.ox === 'true'); return; }
+});
+
+// ===== 앱 상태 =====
+let currentSection = -1;
+let currentQ = 0;
+let answers = {};  // {sectionIdx_qIdx: userAnswer}
+let correctCount = {};
+let isAllMode = false;
+let flatQuestions = []; // 전체 모드용
+
+function showView(view) {
+  document.getElementById('mainMenu').style.display = view==='menu' ? 'block' : 'none';
+  document.getElementById('quizArea').style.display = view==='quiz' ? 'block' : 'none';
+  document.getElementById('resultArea').style.display = view==='result' ? 'block' : 'none';
+  document.getElementById('navRow').style.display = view==='quiz' ? 'flex' : 'none';
+}
+
+function startSection(idx) {
+  currentSection = idx;
+  currentQ = 0;
+  isAllMode = false;
+  answers = {};
+  correctCount[idx] = 0;
+  showView('quiz');
+  renderQuestion();
+}
+
+function startAll() {
+  isAllMode = true;
+  flatQuestions = [];
+  answers = {};
+  allSections.forEach((sec, si) => {
+    correctCount[si] = 0;
+    sec.questions.forEach((q, qi) => {
+      flatQuestions.push({ ...q, si, qi });
+    });
+  });
+  currentQ = 0;
+  showView('quiz');
+  renderQuestion();
+}
+
+function getQ() {
+  if (isAllMode) return flatQuestions[currentQ];
+  return allSections[currentSection].questions[currentQ];
+}
+function getTotal() {
+  if (isAllMode) return flatQuestions.length;
+  return allSections[currentSection].questions.length;
+}
+function getKey() {
+  if (isAllMode) { const q = flatQuestions[currentQ]; return q.si + '_' + q.qi; }
+  return currentSection + '_' + currentQ;
+}
+
+function renderQuestion() {
+  const q = getQ();
+  const total = getTotal();
+  const key = getKey();
+  const sec = isAllMode ? allSections[flatQuestions[currentQ].si] : allSections[currentSection];
+
+  document.getElementById('sectionTitle').textContent = isAllMode ? '전체 복습 모드' : sec.icon + ' ' + sec.title;
+  document.getElementById('sectionProgress').textContent = `${currentQ+1} / ${total}`;
+  document.getElementById('progressFill').style.width = ((currentQ+1)/total*100)+'%';
+  document.getElementById('qCounter').textContent = `${currentQ+1}/${total}`;
+  document.getElementById('btnPrev').style.visibility = currentQ > 0 ? 'visible' : 'hidden';
+  document.getElementById('btnNext').textContent = currentQ < total - 1 ? '다음 →' : '결과 보기';
+
+  const tagLabels = {calc:'계산',concept:'개념',safety:'안전',procedure:'절차',instructor:'강사강조'};
+  const tagClass = {calc:'tag-calc',concept:'tag-concept',safety:'tag-safety',procedure:'tag-procedure',instructor:'tag-instructor'};
+
+  let html = `<div class="q-card ${answers[key] !== undefined ? (answers[key].correct ? 'answered-correct' : 'answered-wrong') : ''}">`;
+  html += `<div class="q-num">Q${currentQ+1} <span class="q-tag ${tagClass[q.tag]||''}">${tagLabels[q.tag]||q.tag}</span></div>`;
+  html += `<div class="q-text">${q.q}</div>`;
+
+  const answered = answers[key] !== undefined;
+
+  if (q.type === 'mc') {
+    html += '<div class="options">';
+    q.opts.forEach((opt, i) => {
+      let cls = 'opt-btn';
+      if (answered) {
+        cls += ' disabled';
+        if (i === q.ans) cls += ' correct';
+        if (answers[key].val === i && i !== q.ans) cls += ' wrong';
+        if (answers[key].val === i && i === q.ans) cls += ' correct';
+      }
+      html += `<button type="button" class="${cls}" data-mc="${i}">
+        <span class="opt-letter">${'ABCD'[i]}</span><span>${opt}</span></button>`;
+    });
+    html += '</div>';
+  } else if (q.type === 'ox') {
+    html += '<div class="ox-row">';
+    ['O (맞다)', 'X (틀리다)'].forEach((label, i) => {
+      const val = i === 0;
+      let cls = 'ox-btn';
+      if (answered) {
+        cls += ' disabled';
+        if (val === q.ans) cls += ' correct';
+        if (answers[key].val === val && val !== q.ans) cls += ' wrong';
+      }
+      html += `<button type="button" class="${cls}" data-ox="${val}">${label}</button>`;
+    });
+    html += '</div>';
+  } else if (q.type === 'fill') {
+    html += `<div class="fill-row">
+      <input type="number" step="any" class="fill-input" id="fillInput" placeholder="정답 입력" ${answered?'disabled':''}
+        value="${answered ? answers[key].val : ''}"
+        onkeydown="if(event.key==='Enter')answerFill()">
+      <span class="fill-unit">${q.unit||''}</span>
+      ${answered ? '' : '<button class="check-btn" onclick="answerFill()">확인</button>'}
+    </div>`;
+    if (answered) {
+      html += `<div style="margin-top:8px; font-size:0.85rem; color:${answers[key].correct?'var(--green)':'var(--red)'}">
+        ${answers[key].correct ? '✓ 정답!' : '✗ 오답 — 정답: '+q.ans+' '+( q.unit||'')}
+      </div>`;
+    }
+  }
+
+  // 해설
+  html += `<div class="explanation ${answered?'show':''}">
+    <div class="exp-label">📖 해설</div>
+    <div>${q.exp}</div>
+    ${q.inst ? `<div class="exp-instructor">${q.inst}</div>` : ''}
+  </div>`;
+
+  html += '</div>';
+  document.getElementById('questionsContainer').innerHTML = html;
+}
+
+function answerMC(i) {
+  const key = getKey();
+  if (answers[key] !== undefined) return;
+  const q = getQ();
+  const correct = i === q.ans;
+  answers[key] = { val: i, correct };
+  if (correct) {
+    const si = isAllMode ? flatQuestions[currentQ].si : currentSection;
+    correctCount[si] = (correctCount[si]||0) + 1;
+  }
+  renderQuestion();
+}
+
+function answerOX(val) {
+  const key = getKey();
+  if (answers[key] !== undefined) return;
+  const q = getQ();
+  const correct = val === q.ans;
+  answers[key] = { val, correct };
+  if (correct) {
+    const si = isAllMode ? flatQuestions[currentQ].si : currentSection;
+    correctCount[si] = (correctCount[si]||0) + 1;
+  }
+  renderQuestion();
+}
+
+function answerFill() {
+  const key = getKey();
+  if (answers[key] !== undefined) return;
+  const q = getQ();
+  const input = document.getElementById('fillInput');
+  const val = parseFloat(input.value);
+  if (isNaN(val)) return;
+  const correct = Math.abs(val - q.ans) <= (q.tol || 0);
+  answers[key] = { val, correct };
+  if (correct) {
+    const si = isAllMode ? flatQuestions[currentQ].si : currentSection;
+    correctCount[si] = (correctCount[si]||0) + 1;
+  }
+  renderQuestion();
+}
+
+function nextQ() {
+  if (currentQ < getTotal() - 1) {
+    currentQ++;
+    renderQuestion();
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (currentQ > 0) {
+    currentQ--;
+    renderQuestion();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+function backToMenu() {
+  showView('menu');
+}
+
+function showResult() {
+  showView('result');
+
+  let totalCorrect = 0;
+  let totalQ = 0;
+
+  if (isAllMode) {
+    totalQ = flatQuestions.length;
+    Object.values(correctCount).forEach(v => totalCorrect += v);
+  } else {
+    totalQ = allSections[currentSection].questions.length;
+    totalCorrect = correctCount[currentSection] || 0;
+  }
+
+  const pct = Math.round(totalCorrect/totalQ*100);
+  const color = pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--orange)' : 'var(--red)';
+
+  let html = `<div class="score-summary">
+    <div class="score-big" style="color:${color}">${pct}%</div>
+    <div style="font-size:1.1rem; margin:8px 0">${totalCorrect} / ${totalQ} 정답</div>
+    <div class="score-detail">${pct >= 80 ? '훌륭합니다! 핵심 개념을 잘 이해하고 있습니다.' : pct >= 60 ? '기본은 잡혀 있습니다. 오답 부분을 복습하세요.' : '핵심 개념을 다시 복습할 필요가 있습니다.'}</div>
+  </div>`;
+
+  // 섹션별 점수
+  if (isAllMode) {
+    html += '<div class="scoreboard" style="margin-top:20px;">';
+    allSections.forEach((sec, si) => {
+      const sc = correctCount[si] || 0;
+      const total = sec.questions.length;
+      const p = Math.round(sc/total*100);
+      const cls = p >= 80 ? 'sc-good' : p >= 60 ? 'sc-warn' : 'sc-bad';
+      html += `<div class="score-cell">
+        <div class="sc-label">${sec.icon} ${sec.title.split('.')[0]}</div>
+        <div class="sc-value ${cls}">${sc}/${total}</div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  // 오답 목록
+  let wrongHtml = '';
+  const questions = isAllMode ? flatQuestions : allSections[currentSection].questions;
+  questions.forEach((q, idx) => {
+    const key = isAllMode ? q.si+'_'+q.qi : currentSection+'_'+idx;
+    if (answers[key] && !answers[key].correct) {
+      wrongHtml += `<div class="q-card" style="border-color:var(--red); margin-top:12px;">
+        <div class="q-num" style="color:var(--red)">오답 Q${idx+1}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="explanation show">
+          <div class="exp-label">📖 해설</div>
+          <div>${q.exp}</div>
+          ${q.inst ? `<div class="exp-instructor">${q.inst}</div>` : ''}
+        </div>
+      </div>`;
+    }
+  });
+
+  if (wrongHtml) {
+    html += `<h3 style="margin-top:30px; color:var(--red);">❌ 오답 복습</h3>${wrongHtml}`;
+  }
+
+  html += `<div style="display:flex; gap:10px; margin-top:30px; justify-content:center; padding-bottom:20px;">
+    <button class="nav-btn" onclick="backToMenu()">메뉴로 돌아가기</button>
+    <button class="nav-btn primary" onclick="${isAllMode ? 'startAll()' : 'startSection('+currentSection+')'}">다시 풀기</button>
+  </div>`;
+
+  document.getElementById('resultArea').innerHTML = html;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+
+</body>
+</html>

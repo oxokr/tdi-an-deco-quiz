@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>TDI 수업 내용 기반 시험 준비</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#0d1117;--bg2:#161b22;--bg3:#1c2333;
+--green:#00ff88;--cyan:#00d4ff;--orange:#ff6600;--red:#ff4444;
+--text:#e6edf3;--text2:#8b949e;--text3:#484f58;
+--border:#30363d;--card:#1a1f2b;
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;touch-action:pan-y}
+body{display:flex;flex-direction:column}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--text3);border-radius:2px}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 5px rgba(0,255,136,.3)}50%{box-shadow:0 0 20px rgba(0,255,136,.6)}}
+.fade-in{animation:fadeIn .4s ease}
+.slide-right{animation:slideInRight .35s ease}
+.slide-left{animation:slideInLeft .35s ease}
+
+/* Header bar */
+.header{
+background:linear-gradient(135deg,var(--bg2),var(--bg3));
+padding:8px 16px;display:flex;align-items:center;justify-content:space-between;
+border-bottom:1px solid var(--border);position:relative;z-index:10;
+flex-shrink:0;min-height:48px;
+}
+.header-left{display:flex;align-items:center;gap:8px}
+.header-title{font-size:13px;font-weight:700;color:var(--green)}
+.header-section{font-size:11px;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.timer{font-size:13px;font-weight:600;color:var(--orange);font-variant-numeric:tabular-nums}
+.q-counter{font-size:12px;color:var(--text2)}
+
+/* Progress bar */
+.progress-wrap{height:3px;background:var(--bg3);flex-shrink:0}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .4s ease;width:0}
+
+/* Screens */
+.screen{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex;flex-direction:column}
+
+/* ===== START SCREEN ===== */
+.start-screen{align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:24px}
+.start-logo{font-size:48px;margin-bottom:8px;filter:drop-shadow(0 0 20px rgba(0,255,136,.4))}
+.start-title{font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.start-subtitle{font-size:13px;color:var(--text2);line-height:1.6}
+.info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;width:100%;max-width:360px}
+.info-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 8px;text-align:center}
+.info-card .num{font-size:24px;font-weight:800;color:var(--green)}
+.info-card .label{font-size:11px;color:var(--text2);margin-top:4px}
+.section-list{text-align:left;width:100%;max-width:360px;background:var(--bg2);border-radius:12px;padding:16px;border:1px solid var(--border)}
+.section-list h3{font-size:13px;color:var(--cyan);margin-bottom:10px}
+.section-item{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border)}
+.section-item:last-child{border:none}
+.section-item span:last-child{color:var(--green);font-weight:600}
+.start-btn{
+width:100%;max-width:360px;padding:16px;border:none;border-radius:12px;
+background:linear-gradient(135deg,var(--green),#00cc66);color:var(--bg);
+font-size:16px;font-weight:800;cursor:pointer;letter-spacing:1px;
+transition:all .2s;
+}
+.start-btn:active{transform:scale(.97);opacity:.9}
+
+/* ===== QUIZ SCREEN ===== */
+.quiz-screen{padding:0}
+.quiz-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 100px}
+.question-card{
+background:var(--card);border:1px solid var(--border);border-radius:16px;
+padding:20px 16px;animation:fadeIn .4s ease;position:relative;
+}
+.q-badge{
+display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;
+border-radius:20px;margin-bottom:12px;
+}
+.q-badge.mc{background:rgba(0,212,255,.15);color:var(--cyan)}
+.q-badge.ox{background:rgba(255,102,0,.15);color:var(--orange)}
+.q-badge.fill{background:rgba(0,255,136,.15);color:var(--green)}
+.q-section-label{font-size:10px;color:var(--text3);margin-bottom:6px;letter-spacing:.5px}
+.q-number{font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:8px}
+.q-text{font-size:15px;line-height:1.7;color:var(--text);margin-bottom:20px;word-break:keep-all}
+
+/* Bookmark */
+.bookmark-btn{
+position:absolute;top:16px;right:16px;background:none;border:none;
+font-size:20px;cursor:pointer;opacity:.4;transition:all .2s;
+}
+.bookmark-btn.active{opacity:1;color:var(--orange)}
+
+/* MC options */
+.options{display:flex;flex-direction:column;gap:10px}
+.opt-btn{
+display:flex;align-items:flex-start;gap:10px;width:100%;padding:14px;
+background:var(--bg2);border:2px solid var(--border);border-radius:12px;
+color:var(--text);font-size:14px;text-align:left;cursor:pointer;
+transition:all .2s;line-height:1.5;
+}
+.opt-btn .opt-letter{
+min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+border-radius:8px;background:var(--bg3);font-weight:700;font-size:13px;color:var(--text2);
+flex-shrink:0;
+}
+.opt-btn:active{transform:scale(.98)}
+.opt-btn.selected{border-color:var(--cyan);background:rgba(0,212,255,.08)}
+.opt-btn.selected .opt-letter{background:var(--cyan);color:var(--bg)}
+.opt-btn.correct{border-color:var(--green);background:rgba(0,255,136,.08)}
+.opt-btn.correct .opt-letter{background:var(--green);color:var(--bg)}
+.opt-btn.wrong{border-color:var(--red);background:rgba(255,68,68,.08);animation:shake .4s}
+.opt-btn.wrong .opt-letter{background:var(--red);color:#fff}
+.opt-btn.disabled{pointer-events:none;opacity:.6}
+.opt-btn.disabled.correct{opacity:1}
+
+/* O/X buttons */
+.ox-wrap{display:flex;gap:16px;justify-content:center}
+.ox-btn{
+flex:1;max-width:140px;aspect-ratio:1;border-radius:20px;
+display:flex;align-items:center;justify-content:center;
+font-size:48px;font-weight:900;cursor:pointer;
+transition:all .2s;border:3px solid var(--border);background:var(--bg2);
+}
+.ox-btn:active{transform:scale(.93)}
+.ox-btn.o-btn{color:var(--cyan)}
+.ox-btn.x-btn{color:var(--orange)}
+.ox-btn.selected.o-btn{border-color:var(--cyan);background:rgba(0,212,255,.1)}
+.ox-btn.selected.x-btn{border-color:var(--orange);background:rgba(255,102,0,.1)}
+.ox-btn.correct{border-color:var(--green)!important;background:rgba(0,255,136,.15)!important;animation:pulse .4s}
+.ox-btn.wrong{border-color:var(--red)!important;background:rgba(255,68,68,.1)!important;animation:shake .4s}
+.ox-btn.disabled{pointer-events:none;opacity:.5}
+.ox-btn.disabled.correct{opacity:1}
+
+/* Fill-in */
+.fill-wrap{position:relative}
+.fill-input{
+width:100%;padding:14px 16px;background:var(--bg2);border:2px solid var(--border);
+border-radius:12px;color:var(--text);font-size:16px;outline:none;
+transition:border-color .2s;
+}
+.fill-input:focus{border-color:var(--cyan)}
+.fill-input::placeholder{color:var(--text3)}
+.fill-unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.fill-submit{
+margin-top:10px;width:100%;padding:12px;border:none;border-radius:10px;
+background:var(--cyan);color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;
+}
+.fill-submit:disabled{background:var(--text3);cursor:default}
+
+/* Feedback */
+.feedback{
+margin-top:16px;padding:14px;border-radius:12px;
+font-size:13px;line-height:1.6;animation:fadeIn .3s ease;display:none;
+}
+.feedback.correct{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2)}
+.feedback.wrong{background:rgba(255,68,68,.08);border:1px solid rgba(255,68,68,.2)}
+.feedback-icon{font-size:18px;margin-right:6px}
+.feedback-text{color:var(--text)}
+.correct-answer{color:var(--green);font-weight:600}
+
+/* Instructor explanation */
+.explain-btn{
+margin-top:12px;width:100%;padding:10px;border:1px dashed var(--orange);
+border-radius:10px;background:transparent;color:var(--orange);
+font-size:12px;cursor:pointer;transition:all .2s;display:none;
+}
+.explain-btn:active{background:rgba(255,102,0,.1)}
+.explanation{
+display:none;margin-top:10px;padding:14px;background:rgba(255,102,0,.06);
+border-left:3px solid var(--orange);border-radius:0 10px 10px 0;
+font-size:13px;color:var(--text2);line-height:1.7;animation:fadeIn .3s;
+}
+.explanation .tag{font-size:10px;color:var(--orange);font-weight:700;margin-bottom:4px;display:block}
+
+/* Nav buttons */
+.nav-bar{
+position:fixed;bottom:0;left:0;right:0;
+background:linear-gradient(transparent,var(--bg) 20%);
+padding:12px 16px 28px;display:flex;gap:10px;z-index:20;
+}
+.nav-btn{
+flex:1;padding:14px;border:none;border-radius:12px;
+font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.nav-btn:active{transform:scale(.97)}
+.nav-prev{background:var(--bg2);color:var(--text2);border:1px solid var(--border)}
+.nav-next{background:linear-gradient(135deg,var(--cyan),#0099cc);color:var(--bg)}
+.nav-submit{background:linear-gradient(135deg,var(--green),#00cc66);color:var(--bg)}
+
+/* ===== RESULT SCREEN ===== */
+.result-screen{padding:20px 16px 120px;align-items:center;gap:20px}
+.result-circle{
+width:160px;height:160px;border-radius:50%;
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+border:4px solid;position:relative;
+}
+.result-circle.pass{border-color:var(--green);box-shadow:0 0 30px rgba(0,255,136,.3)}
+.result-circle.fail{border-color:var(--red);box-shadow:0 0 30px rgba(255,68,68,.3)}
+.result-score{font-size:42px;font-weight:900}
+.result-label{font-size:12px;color:var(--text2)}
+.result-pass{font-size:16px;font-weight:800;margin-top:4px}
+.pass .result-pass{color:var(--green)}
+.fail .result-pass{color:var(--red)}
+
+.result-stats{
+width:100%;max-width:400px;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.stat-card{background:var(--bg2);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border)}
+.stat-card .val{font-size:20px;font-weight:700;color:var(--green)}
+.stat-card .lbl{font-size:11px;color:var(--text2);margin-top:2px}
+
+.section-scores{width:100%;max-width:400px;background:var(--bg2);border-radius:12px;padding:16px;border:1px solid var(--border)}
+.section-scores h3{font-size:13px;color:var(--cyan);margin-bottom:10px}
+.sec-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.sec-row:last-child{border:none}
+.sec-bar-wrap{width:60%;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.sec-bar{height:100%;border-radius:3px;transition:width .8s ease}
+
+.result-actions{width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px}
+.result-btn{
+padding:14px;border:none;border-radius:12px;font-size:14px;font-weight:700;
+cursor:pointer;transition:all .2s;width:100%;
+}
+.result-btn:active{transform:scale(.97)}
+.result-btn.primary{background:linear-gradient(135deg,var(--orange),#cc5500);color:#fff}
+.result-btn.secondary{background:var(--bg2);color:var(--text);border:1px solid var(--border)}
+
+/* Wrong answers review */
+.review-section{width:100%;max-width:400px}
+.review-section h3{font-size:14px;color:var(--orange);margin:16px 0 10px}
+.review-card{
+background:var(--bg2);border-radius:12px;padding:14px;margin-bottom:10px;
+border:1px solid var(--border);font-size:13px;line-height:1.6;
+}
+.review-card .rv-q{color:var(--text);margin-bottom:6px}
+.review-card .rv-your{color:var(--red);font-size:12px}
+.review-card .rv-correct{color:var(--green);font-size:12px;font-weight:600}
+.review-card .rv-explain{color:var(--text3);font-size:11px;margin-top:6px;border-top:1px solid var(--border);padding-top:6px}
+
+/* Utility */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header" id="header">
+  <div class="header-left">
+    <span class="header-title" id="headerTitle">TDI Quiz</span>
+    <span class="header-section" id="headerSection"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="q-counter" id="qCounter"></span>
+    <span class="timer" id="timer">00:00</span>
+  </div>
+</div>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- START SCREEN -->
+<div class="screen start-screen active" id="startScreen">
+  <div class="start-logo">🤿</div>
+  <div class="start-title">TDI 수업 내용 기반 시험 준비</div>
+  <div class="start-subtitle">강사님이 수업에서 직접 강조한 내용으로 구성<br>Advanced Nitrox &middot; Deco Procedures</div>
+  <div class="info-grid">
+    <div class="info-card"><div class="num">50</div><div class="label">문제</div></div>
+    <div class="info-card"><div class="num">80%</div><div class="label">합격기준</div></div>
+    <div class="info-card"><div class="num">~40</div><div class="label">소요 (분)</div></div>
+  </div>
+  <div class="section-list">
+    <h3>섹션 구성</h3>
+    <div class="section-item"><span>A. 기체 물리 & 달톤의 법칙</span><span>10문제</span></div>
+    <div class="section-item"><span>B. 산소독성 & 생리학</span><span>10문제</span></div>
+    <div class="section-item"><span>C. 감압 이론</span><span>10문제</span></div>
+    <div class="section-item"><span>D. 다이빙 계획 & 가스관리</span><span>10문제</span></div>
+    <div class="section-item"><span>E. 장비 & 절차</span><span>10문제</span></div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">시험 시작</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div class="screen quiz-screen" id="quizScreen">
+  <div class="quiz-body" id="quizBody"></div>
+  <div class="nav-bar" id="navBar">
+    <button class="nav-btn nav-prev" id="prevBtn" onclick="prevQ()">이전</button>
+    <button class="nav-btn nav-next" id="nextBtn" onclick="nextQ()">다음</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="screen result-screen" id="resultScreen"></div>
+
+<script>
+// ===== QUIZ DATA =====
+const sections = [
+  {id:'A', name:'기체 물리 & 달톤의 법칙', color:'var(--cyan)'},
+  {id:'B', name:'산소독성 & 생리학', color:'var(--orange)'},
+  {id:'C', name:'감압 이론', color:'var(--green)'},
+  {id:'D', name:'다이빙 계획 & 가스관리', color:'var(--cyan)'},
+  {id:'E', name:'장비 & 절차', color:'var(--orange)'},
+];
+
+const questions = [
+// ===== SECTION A =====
+{s:'A',si:0,type:'ox',q:'공기의 산소 비율은 수심이 깊어질수록 증가한다.',answer:false,
+exp:'"42%가 아닌 것 같아요. 산소가 42%로 증가하는 거예요? 아니에요. 퍼센트는 항상 21%이고, 압력이 바뀌는 거예요." — 강사'},
+
+{s:'A',si:0,type:'mc',q:'저산소가 시작되는 ppO2와 고산소 최대 한계 ppO2는?',
+opts:['0.10 / 1.4','0.16 / 1.6','0.21 / 1.4','0.16 / 1.4'],answer:1,
+exp:'"외우기 좋잖아요. 0.16, 1.6 — 같은 숫자니까" — 강사'},
+
+{s:'A',si:0,type:'fill',q:'EAN32로 40m에서 ppO2는? (ATA)',unit:'ATA',answer:1.6,tol:0.01,
+exp:'"32%로 40m 가면 딱 1.6이에요. 절대 5, 곱하기 0.32 하면 1.6이 돼버리고" — 강사'},
+
+{s:'A',si:0,type:'fill',q:'공기로 30m에서 질소 부분압(ppN2)은? (ATA)',unit:'ATA',answer:3.16,tol:0.1,
+exp:'"30m는 4bar죠. 공기로 다이빙 했을 때 30m에서 내가 받는 질소 부분압은 0.79 x 4 = 3.16" — 강사'},
+
+{s:'A',si:0,type:'mc',q:'35m Best Mix (ppO2 1.4 기준)는?',
+opts:['28%','31%','36%','40%'],answer:1,
+exp:'"35m = 4.5 ATA, FO2 = 1.4 / 4.5 = 0.311 -> 31%" — 강사 수업 중 직접 계산'},
+
+{s:'A',si:0,type:'mc',q:'EAN32의 MOD (ppO2 1.4 기준)는?',
+opts:['28m','30m','33m','40m'],answer:2,
+exp:'"MOD = (1.4 / 0.32 - 1) x 10 = 33.75m. 안전 마진 고려하여 33m로 설정" — 강사'},
+
+{s:'A',si:0,type:'fill',q:'100m 다이빙 기체 Trimix의 산소 비율은? (%)',unit:'%',answer:12,tol:1,
+exp:'"100m = 11바. 0.12 x 11 = 1.32. 1.4보다 작으니까 성립. 이게 트라이믹스 12%" — 강사'},
+
+{s:'A',si:0,type:'mc',q:'보일의 법칙 P1V1=P2V2에서, 수면에서 3L인 물체가 20m에서 부피는?',
+opts:['0.5L','1L','1.5L','3L'],answer:1,
+exp:'"1 x 3 = 3 x V2, V2 = 1L" — 강사 수업 중 풀이'},
+
+{s:'A',si:0,type:'mc',q:'달톤의 법칙에서 "각 기체 부분압의 총합"은 무엇과 같은가?',
+opts:['수압','절대압(Absolute Pressure)','게이지압','대기압'],answer:1,
+exp:'달톤의 법칙: 혼합 기체의 전체 압력 = 각 기체 부분압의 합 = 절대압(ATA)'},
+
+{s:'A',si:0,type:'fill',q:'EAN33으로 27m에서 ppO2는? (ATA)',unit:'ATA',answer:1.221,tol:0.1,
+exp:'"27m = 3.7 ATA, ppO2 = 0.33 x 3.7 = 1.221" — 강사 수업 중 직접 학생에게 질문'},
+
+// ===== SECTION B =====
+{s:'B',si:1,type:'mc',q:'바텀(작업) 기체 ppO2 한계와 감압 기체 ppO2 한계는?',
+opts:['1.2 / 1.4','1.4 / 1.6','1.6 / 1.8','1.0 / 1.4'],answer:1,
+exp:'"메인 기체로 움직이면서 쓰는 기체는 1.4로 쓰시고, 감압기체나 편안한 상태에서 있는 거는 1.6까지 허용" — 강사'},
+
+{s:'B',si:1,type:'mc',q:'사람의 호흡 메커니즘은 무엇에 반응하는가?',
+opts:['산소 부족','이산화탄소(CO2) 축적','질소 증가','헬륨 농도'],answer:1,
+exp:'"사람 몸은 산소 센서가 없어요. 이산화탄소의 많고 적음으로 호흡을 합니다. 뇌는 \'내쉬라\'고 명령을 주는 겁니다." — 강사'},
+
+{s:'B',si:1,type:'mc',q:'CO2 중독이 질소마취에 미치는 영향은?',
+opts:['완화시킨다','영향 없다','서서히 증가시킨다','폭발적으로 증가시킨다'],answer:3,
+exp:'"이산화탄소가 몸에 많이 쌓이면 질소 마취를 폭발적으로 만들어냅니다. 방아쇠를 당기는 것처럼 팡! 하고 옵니다." — 강사'},
+
+{s:'B',si:1,type:'ox',q:'30m 이상에서 질소마취가 안 온다고 느끼는 사람은 안전하다.',answer:false,
+exp:'"나는 괜찮아요 — 이거는 잘못됐다는 거. 과학적으로 30m 이상에서 모든 사람에게 온다. 못 느끼는 게 더 위험하다." — 강사'},
+
+{s:'B',si:1,type:'mc',q:'고산소 CNS 독성의 증상 약어는?',
+opts:['START','CON-VENTID','MODS','DCS-AGE'],answer:1,
+exp:'Convulsion(경련), Vision(시각이상), Ear(이명), Nausea(구역질), Twitching(근경련), Irritability(과민), Dizziness(현기증)'},
+
+{s:'B',si:1,type:'mc',q:'ppO2 1.4에서 CNS 1회 허용시간은?',
+opts:['45분','120분','150분','210분'],answer:2,
+exp:'"1.4->1.6으로 올라가면 150분->45분. 3.3배 감소! 엄청 차이나요." — 강사'},
+
+{s:'B',si:1,type:'mc',q:'폐산소독성의 증상이 아닌 것은?',
+opts:['마른 기침','폐 통증','경련','폐활량 감소'],answer:2,
+exp:'"폐산소독성은 마른 기침, 뜨끔한 느낌, 폐활량 감소. 경련은 CNS 독성." — 강사'},
+
+{s:'B',si:1,type:'mc',q:'일산화탄소(CO)의 헤모글로빈 결합력은 산소의 약 몇 배?',
+opts:['20배','50배','100배','200배'],answer:3,
+exp:'"산소보다 더 결합을 잘해요. 산소가 결합해야 되는데 지들이 결합을 한 상태로 돌아버리는 거예요." — 강사'},
+
+{s:'B',si:1,type:'mc',q:'수면에서 DCS 증상이 나타나면?',
+opts:['다시 물에 들어가 감압한다','절대 재입수하지 않는다','30분 쉬고 다시 다이빙','뜨거운 물로 샤워'],answer:1,
+exp:'절대 다시 물에 들어가지 않는다. 산소 공급 + DAN 연락 + 병원 이송'},
+
+{s:'B',si:1,type:'mc',q:'산소 센서의 정상적인 공기 중 mV 범위는?',
+opts:['1~5 mV','8~12 mV','15~20 mV','25~30 mV'],answer:1,
+exp:'"공기 중에서 8~12 사이가 건강한 셀입니다." — 강사'},
+
+// ===== SECTION C =====
+{s:'C',si:2,type:'mc',q:'감압 이론의 창시자이며 조직구획과 반감기를 발견한 사람은?',
+opts:['Buhlmann','Haldane','Workman','Baker'],answer:1,
+exp:'"1904년에서 1908년까지 영국 해군 의뢰로 감압 연구의 기초를 집대성한 인물" — 강사'},
+
+{s:'C',si:2,type:'mc',q:'반감기(half-time) 6번이 지나면?',
+opts:['절반 포화','75% 포화','완전 포화','과포화'],answer:2,
+exp:'"6번의 반감기를 거치면 조직이 완전 포화됩니다." — 강사'},
+
+{s:'C',si:2,type:'mc',q:'M-value란?',
+opts:['수면 압력','각 조직이 견딜 수 있는 최대 과포화 한계점','질소 분자량','상승속도'],answer:1,
+exp:'"M값을 돌파하면 버블 형태로 바뀐다. 경계치에 반복적으로 접근하는 것도 위험." — 강사'},
+
+{s:'C',si:2,type:'mc',q:'현재 대부분의 다이브 컴퓨터가 사용하는 알고리즘은?',
+opts:['VPM-B','RGBM','Buhlmann ZHL-16C','Haldane 1908'],answer:2,
+exp:'"불만 알고리즘이 현재 대부분의 컴퓨터 근간. VPM이랑 비슷하게 나와서 결국 다 불만으로 돌아갔다." — 강사'},
+
+{s:'C',si:2,type:'mc',q:'GF Low가 낮을수록 첫 감압정지는?',
+opts:['더 얕은 수심','더 깊은 수심','수면','변화 없음'],answer:1,
+exp:'"GF Low = 깊은 수심에서의 상승 한계. 낮을수록 더 깊은 곳에서 첫 정지(딥스톱)" — 강사'},
+
+{s:'C',si:2,type:'mc',q:'GF99가 49% 이하일 때의 의미는?',
+opts:['위험','정상 상승 가능 범위','감압 완료','출수 가능'],answer:1,
+exp:'"GF99 권장 범위: 1~49 사이에서 상승" — 강사'},
+
+{s:'C',si:2,type:'mc',q:'질소는 버블을 만들고 산소는 안 만드는 이유는?',
+opts:['질소가 더 무거워서','질소는 비활성 기체, 산소는 활성 기체(체내 결합)','산소가 더 작아서','질소가 독성이 있어서'],answer:1,
+exp:'"산소는 활성 기체로 화학적으로 강하게 결합되어 버블로 안 커져요. 질소는 비활성이라 버블로 바뀌려 합니다." — 강사'},
+
+{s:'C',si:2,type:'ox',q:'버블 자체가 혈관을 막아서 감압병이 발생한다.',answer:false,
+exp:'"버블 자체는 혈관을 막지 못해요. 면역체계가 이물질로 인식하고 공격하면서 혈전이 생기는 거예요." — 강사'},
+
+{s:'C',si:2,type:'mc',q:'사일런트 버블을 최초로 발견한 사람은?',
+opts:['Haldane','Workman','Merrill Spencer','Buhlmann'],answer:2,
+exp:'1968년 메릴 스펜서(Merrill Spencer)가 도플러 초음파로 사일런트 버블을 발견'},
+
+{s:'C',si:2,type:'mc',q:'PFO(난원공 개존)는 약 몇 명 중 1명이 가지고 있는가?',
+opts:['10명 중 1명','4~5명 중 1명','100명 중 1명','50명 중 1명'],answer:1,
+exp:'"생각보다 많은 사람이 가지고 있다. 감압병의 가장 대표적인 원인 중 하나." — 강사'},
+
+// ===== SECTION D =====
+{s:'D',si:3,type:'mc',q:'Rule of Thirds에서 3등분하는 것은?',
+opts:['시간','수심','가스','감압정지'],answer:2,
+exp:'"1/3 진입, 1/3 퇴출, 1/3 예비"'},
+
+{s:'D',si:3,type:'mc',q:'SAC rate를 플래닝 시 몇 배로 올려 계산하는가?',
+opts:['1.0배','1.2배','1.5배','2.0배'],answer:2,
+exp:'"원래 연비로 나온 값에 1.5배를 해서 가져가야 한다." — 강사'},
+
+{s:'D',si:3,type:'fill',q:'상승속도는 분당 몇 m인가?',unit:'m/min',answer:9,tol:1,
+exp:'"분당 9~10m. 구간 단속과 같은 논리로 전 구간 일정하게." — 강사'},
+
+{s:'D',si:3,type:'mc',q:'40m/20분 vs 40m/30분의 다이빙 차이는?',
+opts:['총 시간 10분 차이','총 시간 약 30분 차이','차이 없음','총 시간 5분 차이'],answer:1,
+exp:'"20분 바텀 = 총 36분, 30분 바텀 = 총 66분. 10분 더 있었다고 10분 늘어나는 게 아닙니다. 거의 N승으로 증가." — 강사'},
+
+{s:'D',si:3,type:'mc',q:'감압기체를 컴퓨터에서 전환 안 하면?',
+opts:['TTS가 줄어든다','TTS가 안 줄어든다','자동 인식된다','알람이 울린다'],answer:1,
+exp:'"TTS가 안 떨어져요. 컴퓨터는 내가 눌러서 바꿔줘야 합니다." — 강사'},
+
+{s:'D',si:3,type:'mc',q:'감압기체 교환 가능 수심에 도달하면 컴퓨터에 어떤 표시?',
+opts:['빨간색 점멸','노란색 표시','알람음','자동 전환'],answer:1,
+exp:'"화면에 노란색 불이 들어온다. 다음 기체로 갈아물 수 있는 수심이라는 뜻." — 강사'},
+
+{s:'D',si:3,type:'mc',q:'5일간 연속 다이빙 허용 OTU 총량은?',
+opts:['300','500','1000','1500'],answer:3,
+exp:'5일 연속 다이빙 시 누적 OTU 한계: 1500 OTU'},
+
+{s:'D',si:3,type:'mc',q:'다이빙 후 비행기 탑승까지 최소 대기시간은?',
+opts:['6시간','12시간','18시간','24시간'],answer:3,
+exp:'"그냥 24시간은 웬만하면 하셔라." — 강사'},
+
+{s:'D',si:3,type:'mc',q:'탈수 예방은 다이빙 몇 시간 전부터 시작해야 하는가?',
+opts:['2시간','6시간','12시간','24시간'],answer:3,
+exp:'"24시간 전부터 시작된다. 전날 음주하면 탈수 상태로 다이빙하게 된다." — 강사'},
+
+{s:'D',si:3,type:'mc',q:'수온과 감압 효율의 관계는?',
+opts:['차가운 물이 감압에 유리','따뜻한 물이 감압에 유리','온도 무관','깊은 수심에서만 관련'],answer:1,
+exp:'"기체는 차가운 물에 잘 녹아 들어가고 안 빠져나간다. 탄산음료를 냉장고에 보관하는 것과 같다. 따뜻할 때 배출이 더 잘 된다." — 강사'},
+
+// ===== SECTION E =====
+{s:'E',si:4,type:'mc',q:'START 점검의 5가지 항목은?',
+opts:['Safety, Team, Air, Route, Tables','Scuba, Tank, Ascent, Rate, Time','Stop, Turn, Air, Rest, Test','Safety, Tank, Air, Route, Test'],answer:0,
+exp:'S=Safety(안전), T=Team(팀), A=Air(기체), R=Route(경로), T=Tables(테이블/계획)'},
+
+{s:'E',si:4,type:'mc',q:'MODS 기체교환 절차는?',
+opts:['Move, Open, Dive, Swim','Mix, Open, Depth, Switch','Monitor, Observe, Dive, Surface','Mark, Open, Descend, Signal'],answer:1,
+exp:'M=Mix(혼합기체 확인), O=Open(밸브 열기), D=Depth(수심 확인), S=Switch(전환)'},
+
+{s:'E',si:4,type:'mc',q:'산소 청소(O2 Cleaning)가 필요한 기준은?',
+opts:['FO2 > 21%','FO2 > 32%','FO2 > 40%','FO2 > 50%'],answer:2,
+exp:'"40% 규칙: 산소 성분 40% 이상이면 반드시 산소 서비스 필요" — PPT'},
+
+{s:'E',si:4,type:'mc',q:'50% 데코 탱크를 중간중간 열었다 잠가야 하는 이유는?',
+opts:['기체를 식히기 위해','1단계~2단계 사이 압력 유지를 확인하기 위해','센서 교정을 위해','기포 제거를 위해'],answer:1,
+exp:'"충격으로 압력이 빠질 수 있다. 빠진 상태로 나중에 열면 프리플로우가 터질 수 있다." — 강사'},
+
+{s:'E',si:4,type:'mc',q:'감압정지 수심을 1분 미만 위반(9m 이하)했을 때 대처는?',
+opts:['즉시 출수','감압수심 복귀 + 정지시간 1분 추가','정지시간 x2','그대로 상승'],answer:1,
+exp:'"짧게 위반했다면 곱하기 1.5배, 아니면 1분 추가." — 강사'},
+
+{s:'E',si:4,type:'mc',q:'감압정지 수심을 1분 이상 위반(9m 이하)했을 때 9m 이후 정지시간은?',
+opts:['원래대로','x1.5','x2','x3'],answer:1,
+exp:'1분 이상 위반 시 남은 정지시간 x1.5배로 늘려야 한다'},
+
+{s:'E',si:4,type:'ox',q:'질소마취 확인 시 강사가 물어보면 바로 OK 사인을 보내야 한다.',answer:false,
+exp:'"바로 OK 하지 마세요. 술 한두 잔 먹여놓고 \'괜찮냐?\' 하면 다 괜찮다고 하는 것과 같다. 좀 생각해보고 대답해야 한다." — 강사'},
+
+{s:'E',si:4,type:'mc',q:'3m 감압정지가 위험할 수 있는 이유는?',
+opts:['ppO2가 너무 높아서','파도에 의해 수면을 넘을 수 있어서','시야가 안 좋아서','조류가 강해서'],answer:1,
+exp:'"3m는 파도나 움직임에 의해 실링을 넘을 수 있으니까 4m로 바꿨다." — 강사/학생'},
+
+{s:'E',si:4,type:'mc',q:'나이트록스 블렌딩 시 산소를 먼저 넣는 이유는?',
+opts:['산소가 더 가벼워서','공기에 이미 21% 산소가 포함되어 있어 정확한 비율 조절을 위해','질소가 위험해서','규정상 의무'],answer:1,
+exp:'"산소를 먼저 넣고, 나머지를 공기로 탑업. 공기 안에 21%의 산소가 이미 포함되어 있으므로 계산 시 반영 필요." — 강사'},
+
+{s:'E',si:4,type:'mc',q:'어드밴스드 다이버 자격만으로 갈 수 있는 최대 수심은?',
+opts:['18m','30m','40m','55m'],answer:1,
+exp:'"어드밴스 다이버는 30m까지밖에 못 가요. 40m까지 가려면 어드밴스 + 딥 스페셜티가 필요합니다." — 강사'},
+];
+
+// ===== STATE =====
+let currentQ = 0;
+let answers = new Array(questions.length).fill(null);
+let answered = new Array(questions.length).fill(false);
+let bookmarked = new Array(questions.length).fill(false);
+let startTime = 0;
+let timerInterval = null;
+let retryMode = false;
+let retryIndices = [];
+
+function getActiveQuestions() {
+  return retryMode ? retryIndices : questions.map((_,i)=>i);
+}
+
+// ===== TIMER =====
+function startTimer() {
+  startTime = Date.now();
+  timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const s = String(elapsed % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = m + ':' + s;
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerInterval); }
+function getElapsed() { return Math.floor((Date.now() - startTime) / 1000); }
+
+// ===== START =====
+function startQuiz() {
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('quizScreen').classList.add('active');
+  document.getElementById('header').style.display = '';
+  currentQ = 0;
+  answers = new Array(questions.length).fill(null);
+  answered = new Array(questions.length).fill(false);
+  retryMode = false;
+  retryIndices = [];
+  startTimer();
+  renderQ();
+}
+
+function startRetry(wrongIdxs) {
+  document.getElementById('resultScreen').classList.remove('active');
+  document.getElementById('quizScreen').classList.add('active');
+  retryMode = true;
+  retryIndices = wrongIdxs;
+  currentQ = 0;
+  wrongIdxs.forEach(i => { answers[i] = null; answered[i] = false; });
+  startTimer();
+  renderQ();
+}
+
+// ===== RENDER QUESTION =====
+function renderQ() {
+  const aq = getActiveQuestions();
+  const qi = aq[currentQ];
+  const q = questions[qi];
+  const sec = sections[q.si];
+  const secQs = aq.filter(i => questions[i].si === q.si);
+  const secIdx = secQs.indexOf(qi) + 1;
+
+  // Header
+  document.getElementById('headerTitle').textContent = 'Q' + (currentQ + 1) + '/' + aq.length;
+  document.getElementById('headerSection').textContent = '\u00A7' + q.s + ' ' + sec.name;
+  document.getElementById('qCounter').textContent = '';
+  document.getElementById('progressBar').style.width = ((currentQ + 1) / aq.length * 100) + '%';
+
+  // Nav
+  document.getElementById('prevBtn').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+  const nextBtn = document.getElementById('nextBtn');
+  if (currentQ === aq.length - 1) {
+    nextBtn.textContent = '제출하기';
+    nextBtn.className = 'nav-btn nav-submit';
+  } else {
+    nextBtn.textContent = '다음';
+    nextBtn.className = 'nav-btn nav-next';
+  }
+
+  // Type badge
+  const typeName = q.type === 'mc' ? '객관식' : q.type === 'ox' ? 'O/X' : '주관식';
+  const typeClass = q.type === 'mc' ? 'mc' : q.type === 'ox' ? 'ox' : 'fill';
+
+  let html = '<div class="question-card" id="qCard">';
+  html += '<button class="bookmark-btn' + (bookmarked[qi] ? ' active' : '') + '" onclick="toggleBookmark(' + qi + ')">' + (bookmarked[qi] ? '\u2605' : '\u2606') + '</button>';
+  html += '<div class="q-section-label">\u00A7' + q.s + ': ' + sec.name + ' | Q' + secIdx + '/' + secQs.length + '</div>';
+  html += '<span class="q-badge ' + typeClass + '">' + typeName + '</span>';
+  html += '<div class="q-number">Q' + (qi + 1) + '</div>';
+  html += '<div class="q-text">' + q.q + '</div>';
+
+  if (q.type === 'mc') {
+    html += '<div class="options" id="opts">';
+    const letters = ['A', 'B', 'C', 'D'];
+    q.opts.forEach((o, i) => {
+      let cls = 'opt-btn';
+      if (answered[qi]) {
+        cls += ' disabled';
+        if (i === q.answer) cls += ' correct';
+        else if (answers[qi] === i) cls += ' wrong';
+      } else if (answers[qi] === i) {
+        cls += ' selected';
+      }
+      html += '<button class="' + cls + '" onclick="selectMC(' + qi + ',' + i + ')">';
+      html += '<span class="opt-letter">' + letters[i] + '</span><span>' + o + '</span></button>';
+    });
+    html += '</div>';
+  } else if (q.type === 'ox') {
+    html += '<div class="ox-wrap" id="opts">';
+    let oCls = 'ox-btn o-btn', xCls = 'ox-btn x-btn';
+    if (answered[qi]) {
+      oCls += ' disabled'; xCls += ' disabled';
+      if (q.answer === true) oCls += ' correct'; else xCls += ' correct';
+      if (answers[qi] === true && q.answer !== true) oCls += ' wrong';
+      if (answers[qi] === false && q.answer !== false) xCls += ' wrong';
+    } else {
+      if (answers[qi] === true) oCls += ' selected';
+      if (answers[qi] === false) xCls += ' selected';
+    }
+    html += '<button class="' + oCls + '" onclick="selectOX(' + qi + ',true)">O</button>';
+    html += '<button class="' + xCls + '" onclick="selectOX(' + qi + ',false)">X</button>';
+    html += '</div>';
+  } else {
+    html += '<div class="fill-wrap">';
+    html += '<input type="text" inputmode="decimal" class="fill-input" id="fillInput" placeholder="답을 입력하세요"' +
+      (answered[qi] ? ' disabled value="' + (answers[qi] !== null ? answers[qi] : '') + '"' : (answers[qi] !== null ? ' value="' + answers[qi] + '"' : '')) + '>';
+    if (q.unit) html += '<span class="fill-unit">' + q.unit + '</span>';
+    html += '</div>';
+    if (!answered[qi]) {
+      html += '<button class="fill-submit" id="fillSubmit" onclick="submitFill(' + qi + ')">확인</button>';
+    }
+  }
+
+  // Feedback
+  if (answered[qi]) {
+    const isCorrect = checkAnswer(qi);
+    html += '<div class="feedback ' + (isCorrect ? 'correct' : 'wrong') + '" style="display:block">';
+    if (isCorrect) {
+      html += '<span class="feedback-icon">\u2705</span><span class="feedback-text">정답입니다!</span>';
+    } else {
+      html += '<span class="feedback-icon">\u274C</span><span class="feedback-text">오답입니다. ';
+      if (q.type === 'mc') html += '정답: <span class="correct-answer">' + ['A','B','C','D'][q.answer] + '. ' + q.opts[q.answer] + '</span>';
+      else if (q.type === 'ox') html += '정답: <span class="correct-answer">' + (q.answer ? 'O' : 'X') + '</span>';
+      else html += '정답: <span class="correct-answer">' + q.answer + ' ' + (q.unit || '') + '</span>';
+      html += '</span>';
+    }
+    html += '</div>';
+    html += '<button class="explain-btn" style="display:block" onclick="toggleExplain(this)">\uD83D\uDC68\u200D\uD83C\uDFEB 강사님 설명 보기</button>';
+    html += '<div class="explanation" id="explainBox"><span class="tag">\uD83D\uDCAC 강사님 원문 설명</span>' + q.exp + '</div>';
+  }
+
+  html += '</div>';
+  document.getElementById('quizBody').innerHTML = html;
+  document.getElementById('quizBody').scrollTop = 0;
+}
+
+function toggleBookmark(qi) {
+  bookmarked[qi] = !bookmarked[qi];
+  renderQ();
+}
+
+function toggleExplain(btn) {
+  const box = document.getElementById('explainBox');
+  if (box.style.display === 'block') {
+    box.style.display = 'none';
+    btn.textContent = '\uD83D\uDC68\u200D\uD83C\uDFEB 강사님 설명 보기';
+  } else {
+    box.style.display = 'block';
+    btn.textContent = '\uD83D\uDC68\u200D\uD83C\uDFEB 설명 닫기';
+  }
+}
+
+// ===== ANSWER HANDLERS =====
+function selectMC(qi, idx) {
+  if (answered[qi]) return;
+  answers[qi] = idx;
+  answered[qi] = true;
+  renderQ();
+}
+function selectOX(qi, val) {
+  if (answered[qi]) return;
+  answers[qi] = val;
+  answered[qi] = true;
+  renderQ();
+}
+function submitFill(qi) {
+  const inp = document.getElementById('fillInput');
+  if (!inp || !inp.value.trim()) return;
+  answers[qi] = inp.value.trim();
+  answered[qi] = true;
+  renderQ();
+}
+
+function checkAnswer(qi) {
+  const q = questions[qi];
+  const a = answers[qi];
+  if (a === null) return false;
+  if (q.type === 'mc') return a === q.answer;
+  if (q.type === 'ox') return a === q.answer;
+  // fill
+  const num = parseFloat(a);
+  if (!isNaN(num) && typeof q.answer === 'number') {
+    return Math.abs(num - q.answer) <= (q.tol || 0.1);
+  }
+  return String(a).toLowerCase().includes(String(q.answer).toLowerCase());
+}
+
+// ===== NAVIGATION =====
+function prevQ() {
+  if (currentQ > 0) { currentQ--; renderQ(); }
+}
+function nextQ() {
+  const aq = getActiveQuestions();
+  if (currentQ < aq.length - 1) {
+    currentQ++;
+    renderQ();
+  } else {
+    // Submit
+    const unanswered = aq.filter(i => !answered[i]);
+    if (unanswered.length > 0) {
+      if (!confirm(unanswered.length + '개 문제가 아직 미답입니다. 제출하시겠습니까?')) return;
+    }
+    stopTimer();
+    showResults();
+  }
+}
+
+// Swipe
+let touchStartX = 0, touchEndX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
+document.addEventListener('touchend', e => {
+  touchEndX = e.changedTouches[0].screenX;
+  const diff = touchStartX - touchEndX;
+  if (Math.abs(diff) > 60) {
+    if (diff > 0) nextQ();
+    else prevQ();
+  }
+}, {passive:true});
+
+// ===== RESULTS =====
+function showResults() {
+  document.getElementById('quizScreen').classList.remove('active');
+  document.getElementById('resultScreen').classList.add('active');
+
+  const aq = getActiveQuestions();
+  let correct = 0;
+  const wrongIdxs = [];
+  aq.forEach(i => {
+    if (checkAnswer(i)) correct++;
+    else wrongIdxs.push(i);
+  });
+
+  const total = aq.length;
+  const pct = Math.round(correct / total * 100);
+  const pass = pct >= 80;
+  const elapsed = getElapsed();
+  const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
+  const ss = String(elapsed % 60).padStart(2, '0');
+
+  // Section scores
+  const secScores = sections.map((sec, si) => {
+    const secQs = aq.filter(i => questions[i].si === si);
+    const secCorrect = secQs.filter(i => checkAnswer(i)).length;
+    return { name: sec.id + '. ' + sec.name, correct: secCorrect, total: secQs.length, pct: secQs.length ? Math.round(secCorrect / secQs.length * 100) : 0 };
+  }).filter(s => s.total > 0);
+
+  let html = '<div class="fade-in" style="display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;max-width:420px;margin:0 auto">';
+  html += '<div class="result-circle ' + (pass ? 'pass' : 'fail') + '">';
+  html += '<div class="result-score">' + pct + '%</div>';
+  html += '<div class="result-label">' + correct + ' / ' + total + '</div>';
+  html += '<div class="result-pass">' + (pass ? 'PASS' : 'FAIL') + '</div>';
+  html += '</div>';
+
+  html += '<div class="result-stats">';
+  html += '<div class="stat-card"><div class="val">' + correct + '</div><div class="lbl">정답</div></div>';
+  html += '<div class="stat-card"><div class="val">' + wrongIdxs.length + '</div><div class="lbl">오답</div></div>';
+  html += '<div class="stat-card"><div class="val">' + mm + ':' + ss + '</div><div class="lbl">소요시간</div></div>';
+  html += '<div class="stat-card"><div class="val">' + (pass ? '합격' : '불합격') + '</div><div class="lbl">결과 (80%)</div></div>';
+  html += '</div>';
+
+  // Section breakdown
+  html += '<div class="section-scores"><h3>섹션별 결과</h3>';
+  secScores.forEach(s => {
+    const barColor = s.pct >= 80 ? 'var(--green)' : s.pct >= 60 ? 'var(--orange)' : 'var(--red)';
+    html += '<div class="sec-row"><span style="flex-shrink:0;width:38%">' + s.name + '</span>';
+    html += '<div class="sec-bar-wrap"><div class="sec-bar" style="width:' + s.pct + '%;background:' + barColor + '"></div></div>';
+    html += '<span style="min-width:42px;text-align:right;font-weight:600;color:' + barColor + '">' + s.correct + '/' + s.total + '</span></div>';
+  });
+  html += '</div>';
+
+  // Bookmarked
+  const bm = aq.filter(i => bookmarked[i]);
+  if (bm.length > 0) {
+    html += '<div style="width:100%;font-size:12px;color:var(--orange);text-align:center">\u2605 북마크: ' + bm.map(i => 'Q' + (i+1)).join(', ') + '</div>';
+  }
+
+  // Wrong answer review
+  if (wrongIdxs.length > 0) {
+    html += '<div class="review-section"><h3>\u274C 틀린 문제 복습 (' + wrongIdxs.length + '문제)</h3>';
+    wrongIdxs.forEach(i => {
+      const q = questions[i];
+      html += '<div class="review-card">';
+      html += '<div class="rv-q"><strong>Q' + (i+1) + '.</strong> ' + q.q + '</div>';
+      if (q.type === 'mc') {
+        html += '<div class="rv-your">내 답: ' + (answers[i] !== null ? ['A','B','C','D'][answers[i]] + '. ' + q.opts[answers[i]] : '미답') + '</div>';
+        html += '<div class="rv-correct">정답: ' + ['A','B','C','D'][q.answer] + '. ' + q.opts[q.answer] + '</div>';
+      } else if (q.type === 'ox') {
+        html += '<div class="rv-your">내 답: ' + (answers[i] !== null ? (answers[i] ? 'O' : 'X') : '미답') + '</div>';
+        html += '<div class="rv-correct">정답: ' + (q.answer ? 'O' : 'X') + '</div>';
+      } else {
+        html += '<div class="rv-your">내 답: ' + (answers[i] || '미답') + '</div>';
+        html += '<div class="rv-correct">정답: ' + q.answer + ' ' + (q.unit || '') + '</div>';
+      }
+      html += '<div class="rv-explain">\uD83D\uDC68\u200D\uD83C\uDFEB ' + q.exp + '</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+
+  // Actions
+  html += '<div class="result-actions">';
+  if (wrongIdxs.length > 0) {
+    html += '<button class="result-btn primary" onclick="startRetry([' + wrongIdxs.join(',') + '])">틀린 문제만 다시 풀기 (' + wrongIdxs.length + '문제)</button>';
+  }
+  html += '<button class="result-btn secondary" onclick="location.reload()">처음부터 다시 풀기</button>';
+  html += '</div></div>';
+
+  document.getElementById('resultScreen').innerHTML = html;
+
+  // Animate section bars
+  setTimeout(() => {
+    document.querySelectorAll('.sec-bar').forEach(b => { b.style.width = b.style.width; });
+  }, 100);
+}
+
+// Hide header on start
+document.getElementById('header').style.display = '';
+document.getElementById('headerTitle').textContent = 'TDI Quiz';
+</script>
+</body>
+</html>
